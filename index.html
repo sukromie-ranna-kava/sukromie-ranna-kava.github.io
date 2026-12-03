@@ -1,0 +1,19 @@
+---
+layout: default
+title: Súkromie k rannej káve
+---
+<header>
+  <p class="edition">Ranný prehľad</p>
+  <h1>☕ Súkromie k rannej káve</h1>
+  <p>Úniky dát, rozhodnutia a jedna vec, ktorú sa oplatí otvoriť.</p>
+</header>
+<section aria-labelledby="archive">
+  <h2 id="archive">Vydania</h2>
+  {% assign issues = site.pages | where: "issue", true | sort: "issue_date" | reverse %}
+  <ul class="archive">
+    {% for issue in issues %}
+      <li><a href="{{ issue.url | relative_url }}">{{ issue.edition | escape }}</a>
+      <p>{{ issue.description | escape }}</p></li>
+    {% endfor %}
+  </ul>
+</section>
