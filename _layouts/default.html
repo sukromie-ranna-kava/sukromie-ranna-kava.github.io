@@ -5,7 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {%- assign title = page.title | default: site.title -%}
   {%- assign description = page.description | default: site.description -%}
-  {%- assign cover = page.image | default: '/assets/cover.jpg' -%}
+  {% assign cover = '/assets/kontrast.png' %}
+  {% if page.issue %}
+    {% assign path_card = '/assets/karty/' | append: page.issue_date | append: '.png' %}
+    {% assign card = site.static_files | where: 'path', path_card | first %}
+    {% if card %}{% assign cover = path_card %}{% endif %}
+  {% endif %}
+  {% assign cover = page.image | default: cover %}
+  <link rel="alternate" type="application/rss+xml" title="{{ site.title | escape }}" href="{{ '/feed.xml' | absolute_url }}">
+  <meta name="author" content="Tomáš Mičo">
+  <meta name="referrer" content="no-referrer">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ cover | absolute_url }}">
   <title>{{ title | escape }}</title>
   <meta name="description" content="{{ description | escape }}">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
@@ -16,7 +27,7 @@
   <meta property="og:description" content="{{ description | escape }}">
   <meta property="og:url" content="{{ page.url | absolute_url }}">
   <meta property="og:image" content="{{ cover | absolute_url }}">
-  <meta property="og:image:alt" content="Súkromie k rannej káve">
+  <meta property="og:image:alt" content="{{ title | escape }}">
   <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
   <script>try{const m=localStorage.getItem("kava-mode");if(m==="light"||m==="dark")document.documentElement.dataset.mode=m}catch{}</script>
   <script defer src="{{ '/assets/kava.js' | relative_url }}"></script>
@@ -36,5 +47,6 @@
 {% else %}
 <main id="obsah">{{ content }}</main>
 {% endif %}
-<footer><a href="{{ '/' | relative_url }}#archiv">Archív vydaní</a><a href="#obsah">Späť hore ↑</a></footer>
+{% if page.issue %}<aside class="follow"><strong>Dáme si kávu aj zajtra?</strong><span>Nové vydanie každý pracovný deň.</span><a href="{{ '/feed.xml' | relative_url }}">Odoberať cez RSS</a></aside>{% endif %}
+<footer><a href="{{ site.linkedin }}" rel="noreferrer">Tomáš Mičo · LinkedIn ↗</a><a href="{{ '/sukromie/' | relative_url }}">Súkromie</a><a href="{{ '/feed.xml' | relative_url }}">RSS</a><a href="{{ '/' | relative_url }}#archiv">Archív vydaní</a><a href="#obsah">Späť hore ↑</a></footer>
 </body></html>

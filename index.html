@@ -4,6 +4,8 @@ title: Súkromie k rannej káve
 ---
 {% assign issues = site.pages | where: "issue", true | sort: "issue_date" | reverse %}
 {% assign newest = issues | first %}
+<div class="intro"><p>Každé pracovné ráno vyberám zo sveta ochrany osobných údajov to, čo by som sám chcel vedieť ako DPO. Úniky dát, rozhodnutia, technológie a občas aj nejakú absurditu.</p>
+<div><a href="{{ site.linkedin }}" rel="noreferrer">Tomáš Mičo · LinkedIn ↗</a><a href="{{ '/feed.xml' | relative_url }}">Odoberať cez RSS</a></div></div>
 {% if newest %}
 <section class="feature">
 <div class="meta"><strong>Najnovšie vydanie</strong><time datetime="{{ newest.issue_date }}">{{ newest.edition | escape }}</time></div>
