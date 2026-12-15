@@ -18,19 +18,23 @@
   <meta property="og:image" content="{{ cover | absolute_url }}">
   <meta property="og:image:alt" content="Súkromie k rannej káve">
   <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
+  <script>try{const m=localStorage.getItem("kava-mode");if(m==="light"||m==="dark")document.documentElement.dataset.mode=m}catch{}</script>
+  <script defer src="{{ '/assets/kava.js' | relative_url }}"></script>
 </head>
 <body>
-  <main>
-    {% if page.issue %}
-      <nav aria-label="Navigácia"><a href="{{ '/' | relative_url }}">← Všetky vydania</a></nav>
-      <article>
-        <header><h1>☕ {{ site.title | escape }}</h1><p class="edition">{{ page.edition | escape }}</p></header>
-        {{ content }}
-      </article>
-    {% else %}
-      {{ content }}
-    {% endif %}
-  </main>
-  <footer>Ochrana osobných údajov · ranný prehľad</footer>
-</body>
-</html>
+<a class="skip" href="#obsah">Preskočiť na obsah</a>
+<header>
+  <a class="brand" href="{{ '/' | relative_url }}"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 14h25v5q0 12-12 12T4 19Z M29 16q11-2 7 6-2 3-8 3M2 35h31M12 10c4-3-4-4 0-8m8 8c4-3-4-4 0-8"/></svg>{{ site.title | escape }}</a>
+  <select id="theme" hidden aria-label="Farebný režim"><option value="auto">Podľa systému</option><option value="light">Svetlý</option><option value="dark">Tmavý</option></select>
+</header>
+{% if page.issue %}
+<nav><a href="{{ '/' | relative_url }}#archiv">← Všetky vydania</a><time datetime="{{ page.issue_date }}">{{ page.edition | escape }}</time></nav>
+<main id="obsah" class="issue">
+<div class="stories">{{ content }}</div>
+<template id="questions">{% for entry in page.questions %}<p data-topic="{{ entry[0] | escape }}">{{ entry[1] | escape }}</p>{% endfor %}</template>
+</main>
+{% else %}
+<main id="obsah">{{ content }}</main>
+{% endif %}
+<footer><a href="{{ '/' | relative_url }}#archiv">Archív vydaní</a><a href="#obsah">Späť hore ↑</a></footer>
+</body></html>

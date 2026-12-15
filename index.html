@@ -2,18 +2,19 @@
 layout: default
 title: Súkromie k rannej káve
 ---
-<header>
-  <p class="edition">Ranný prehľad</p>
-  <h1>☕ Súkromie k rannej káve</h1>
-  <p>Úniky dát, rozhodnutia a jedna vec, ktorú sa oplatí otvoriť.</p>
-</header>
-<section aria-labelledby="archive">
-  <h2 id="archive">Vydania</h2>
-  {% assign issues = site.pages | where: "issue", true | sort: "issue_date" | reverse %}
-  <ul class="archive">
-    {% for issue in issues %}
-      <li><a href="{{ issue.url | relative_url }}">{{ issue.edition | escape }}</a>
-      <p>{{ issue.description | escape }}</p></li>
-    {% endfor %}
-  </ul>
-</section>
+{% assign issues = site.pages | where: "issue", true | sort: "issue_date" | reverse %}
+{% assign newest = issues | first %}
+{% if newest %}
+<section class="feature">
+<div class="meta"><strong>Najnovšie vydanie</strong><time datetime="{{ newest.issue_date }}">{{ newest.edition | escape }}</time></div>
+<div class="top">
+<h1><a href="{{ newest.url | relative_url }}">{{ newest.title | split: ' | ' | first | escape }}</a></h1>
+<div class="lead"><p>{{ newest.description | escape }}</p><a class="cta" href="{{ newest.url | relative_url }}">Prečítať vydanie <span>→</span></a></div>
+</div></section>
+{% endif %}
+<h2 id="archiv">Staršie vydania <small>{{ issues.size | minus: 1 }}</small></h2>
+<ul class="archive">
+{% for issue in issues offset:1 %}
+<li><a href="{{ issue.url | relative_url }}"><time datetime="{{ issue.issue_date }}">{{ issue.edition | remove: 'Vydanie za ' | escape }}</time><div><h3>{{ issue.title | split: ' | ' | first | escape }}</h3><p>{{ issue.description | escape }}</p></div><span aria-hidden="true">↗</span></a></li>
+{% endfor %}
+</ul>
