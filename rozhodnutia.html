@@ -1,0 +1,17 @@
+---
+layout: default
+title: Rozhodnutia | Súkromie k rannej káve
+description: Hľadaj aj bez diakritiky. Filtre môžeš kombinovať.
+permalink: /rozhodnutia/
+other: /en/decisions/
+---
+<div class="finder" data-view="2">
+<h1>Rozhodnutia</h1>
+<p>Hľadaj aj bez diakritiky. Filtre môžeš kombinovať.</p>
+<form id="filters" hidden><label class="query">Hľadaný výraz<input type="search" id="q" maxlength="120" placeholder="Napríklad SMS, pokuta, článok 22"></label><label>Krajina alebo región<select id="country"><option value="">Všetky</option></select></label><label>Dozorný orgán<select id="office"><option value="">Všetky</option></select></label><label>Téma<select id="topic"><option value="">Všetky</option></select></label><button type="reset">Zrušiť filtre</button></form>
+<div id="total" role="status">Načítavam archív…</div>
+<div id="results"></div>
+<button hidden id="more">Ďalšie správy</button>
+<noscript><a href="/#archiv">Prejsť na zoznam vydaní bez JavaScriptu</a></noscript>
+</div>
+<script src="/assets/search.js" defer></script>

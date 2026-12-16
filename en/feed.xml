@@ -1,0 +1,24 @@
+---
+layout: null
+permalink: /en/feed.xml
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Morning Privacy</title>
+<link>{{ '/en/' | absolute_url }}</link>
+<atom:link href="{{ '/en/feed.xml' | absolute_url }}" rel="self" type="application/rss+xml"/>
+<description>Weekday privacy briefs for DPOs and privacy lawyers.</description>
+<language>en</language>
+{% assign issues = site.pages | where: "english_issue", true | sort: "issue_date" | reverse %}
+{% for item in issues limit:50 %}
+<item>
+<title>{{ item.edition | xml_escape }} · {{ item.title | split: ' | ' | first | xml_escape }}</title>
+<link>{{ item.url | absolute_url | xml_escape }}</link>
+<guid isPermaLink="true">{{ item.url | absolute_url | xml_escape }}</guid>
+<description>{{ item.description | xml_escape }}</description>
+{% if item.published_at %}<pubDate>{{ item.published_at | date_to_rfc822 }}</pubDate>{% endif %}
+</item>
+{% endfor %}
+</channel>
+</rss>

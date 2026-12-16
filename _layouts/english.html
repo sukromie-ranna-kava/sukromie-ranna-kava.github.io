@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {%- assign title = page.title | default: site.title -%}
+  {%- assign description = page.description | default: 'European privacy news, decisions and technology for DPOs and privacy lawyers.' -%}
+  {% assign cover = '/assets/english.png' %}
+  {% if page.english_issue %}
+    {% assign path_card = '/assets/karty/en-' | append: page.issue_date | append: '.png' %}
+    {% assign card = site.static_files | where: 'path', path_card | first %}
+    {% if card %}{% assign cover = path_card %}{% endif %}
+  {% endif %}
+  {% assign cover = page.image | default: cover %}
+  <link rel="alternate" type="application/rss+xml" title="{{ 'Morning Privacy' | escape }}" href="{{ '/en/feed.xml' | absolute_url }}">
+  <meta name="author" content="Tomáš Mičo">
+  <meta name="referrer" content="no-referrer">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ cover | absolute_url }}">
+  <title>{{ title | escape }}</title>
+  <meta name="description" content="{{ description | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <meta property="og:type" content="{% if page.english_issue %}article{% else %}website{% endif %}">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:site_name" content="{{ 'Morning Privacy' | escape }}">
+  <meta property="og:title" content="{{ title | escape }}">
+  <meta property="og:description" content="{{ description | escape }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:image" content="{{ cover | absolute_url }}">
+  <meta property="og:image:alt" content="{{ title | escape }}">
+  <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
+  <script src="/assets/theme.js"></script>
+  <script defer src="{{ '/assets/english.js' | relative_url }}"></script>
+<link rel="manifest" href="/en/app.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<link rel="icon" href="/assets/icon-192.png">
+<meta name="theme-color" content="#0e1020">
+<script defer src="/assets/app.js"></script>
+<link rel="stylesheet" href="/assets/club.css">
+<script defer src="/assets/club.js"></script>
+</head>
+<body>
+<a class="skip" href="#obsah">Skip to content</a>
+<header>
+  <a class="brand" href="{{ '/en/' | relative_url }}"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 14h25v5q0 12-12 12T4 19Z M29 16q11-2 7 6-2 3-8 3M2 35h31M12 10c4-3-4-4 0-8m8 8c4-3-4-4 0-8"/></svg>{{ 'Morning Privacy' | escape }}</a>
+  <div class="tools"><button hidden id="personal">My coffee</button><select id="theme" hidden aria-label="Theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+</header>
+<nav class="menu" aria-label="Main menu"><a href="/en/archive/">Search</a><a href="/en/breaches/">Breaches</a><a href="/en/decisions/">Decisions</a><a href="/en/week/">Weekly picks</a><a href="/en/radar/">Radar</a><a href="/en/quiz/">Your call</a><a href="/en/saved/">Saved</a><a class="lang" href="{{ page.other | default: '/' }}" lang="sk">Slovensky</a></nav>
+{% if page.english_issue %}
+<nav><a href="{{ '/en/' | relative_url }}#archiv">← All issues</a><time datetime="{{ page.issue_date }}">{{ page.edition | escape }}</time></nav>
+<main id="obsah" class="issue">
+<div class="stories">{{ content }}</div>
+<template id="questions">{% for entry in page.questions %}<p data-topic="{{ entry[0] | escape }}">{{ entry[1] | escape }}</p>{% endfor %}</template>
+</main>
+{% else %}
+<main id="obsah">{{ content }}</main>
+{% endif %}
+{% if page.english_issue %}<aside class="follow"><strong>Coffee tomorrow?</strong><span>A fresh edition every weekday.</span><a href="{{ '/en/feed.xml' | relative_url }}">Subscribe via RSS</a></aside>{% endif %}
+<footer><a href="https://github.com/sukromie-ranna-kava/sukromie-ranna-kava.github.io" rel="noreferrer">Source code ↗</a><button id="install" hidden>Install app</button><a href="{{ site.linkedin }}" rel="noreferrer">Tomáš Mičo · LinkedIn ↗</a><a href="{{ '/en/privacy/' | relative_url }}">Privacy and offline mode</a><a href="{{ '/en/feed.xml' | relative_url }}">RSS</a><a href="{{ '/en/' | relative_url }}#archiv">All issues</a><a href="#obsah">Back to top ↑</a></footer>
+</body></html>

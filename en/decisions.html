@@ -1,0 +1,17 @@
+---
+layout: english
+title: Decisions | Morning Privacy
+description: Search with or without accents. Combine filters to narrow the results.
+permalink: /en/decisions/
+other: /rozhodnutia/
+---
+<div class="finder" data-view="2">
+<h1>Decisions</h1>
+<p>Search with or without accents. Combine filters to narrow the results.</p>
+<form id="filters" hidden><label class="query">Search<input type="search" id="q" maxlength="120" placeholder="Try SMS, fine, Article 22"></label><label>Country or region<select id="country"><option value="">All</option></select></label><label>Supervisory authority<select id="office"><option value="">All</option></select></label><label>Topic<select id="topic"><option value="">All</option></select></label><button type="reset">Clear filters</button></form>
+<div id="total" role="status">Loading archive…</div>
+<div id="results"></div>
+<button hidden id="more">More stories</button>
+<noscript><a href="/en/#archiv">Browse issues without JavaScript</a></noscript>
+</div>
+<script src="/assets/search.js" defer></script>

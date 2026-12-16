@@ -1,0 +1,61 @@
+"""Private review record. Exit 0 green, 2 hold, 1 reject. No publishing."""
+import json,sys,hashlib,re
+from pathlib import Path
+from datetime import date,timedelta
+root=Path(__file__).resolve().parent
+channels='AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO UK CH EDPB EDPS COURTS INCIDENTS AI TRACKING'.split()
+def snapshot(d):
+ end=date.fromisoformat(d)
+ if end.isoformat()!=d or end.weekday() in (4,5):raise ValueError('invalid close date')
+ start=end-timedelta(days=2 if end.weekday()==6 else 0)
+ files=[f'vydania/{d}.md',f'_edition/{d}.txt',f'en/issues/{d}.md',f'assets/karty/{d}.png',f'assets/karty/en-{d}.png','assets/catalog.json']
+ hashes={}
+ for name in files:
+  p=root/name
+  if p.is_symlink() or not p.resolve().is_relative_to(root):raise ValueError(name)
+  hashes[name]=hashlib.sha256(p.read_bytes()).hexdigest()
+ data=json.loads((root/files[-1]).read_text())
+ stories=[x for x in data if x['day']==d]
+ if not stories or any(x.get('archive') for x in stories):raise ValueError('empty or historical')
+ return dict(close=d,start=start.isoformat(),sha256=hashes,
+  coverage={k:dict(status='',channels='',dates='',fallback='') for k in channels},
+  items={str(x['n']):dict(title=x['h'],published='',event='',new_fact='',evidence='',source='',status='',translation='',duplicate='',legal='',language='',links={u:'' for u in x['src']}) for x in stories},
+  second_pass='',omissions='',verdict='HOLD')
+def check(actual,expected):
+ pending=[]
+ def require(ok,msg):
+  if not ok:raise ValueError(msg)
+ def note(v):
+  return isinstance(v,str) and len(v.strip())>=5 and v.strip().lower() not in ('unknown','pending','todo','neoverené')
+ for key in ['close','start','sha256']:require(actual[key]==expected[key],key)
+ for key in ['items','coverage']:require(set(actual[key])==set(expected[key]),key)
+ for k,c in actual['coverage'].items():
+  if c['status'] not in ('checked','fallback') or not note(c['channels']) or not note(c['dates']) or (c['status']=='fallback' and not note(c['fallback'])):pending.append(k)
+ for n,t in actual['items'].items():
+  ref=expected['items'][n]
+  require(t['title']==ref['title'] and set(t['links'])==set(ref['links']),n+' mismatch')
+  if t['published']:
+   dt=date.fromisoformat(t['published']).isoformat()
+   require(expected['start']<=dt<=expected['close'],n+' out of window')
+  else:pending.append(n+' date')
+  if not all(note(t[k]) for k in ('event','new_fact','evidence','status')):pending.append(n+' evidence')
+  if t['source'] not in t['links']:pending.append(n+' source')
+  for k,v in list(t['links'].items())+[(k,t[k]) for k in ['translation','legal','language','duplicate']]:
+   require(v not in ('fail','broken','duplicate','contradiction'),n+' '+k)
+   if v!='ok':pending.append(n+' '+k)
+ require(actual['verdict']!='RED','review rejected')
+ if not note(actual['second_pass']) or not note(actual['omissions']) or actual['verdict']!='GREEN':pending.append('editorial review')
+ if pending:print('AMBER',*pending[:10]);return 2
+ print('GREEN',expected['close'],len(actual['items']));return 0
+if __name__=='__main__':
+ try:
+  if len(sys.argv) not in (3,4):raise ValueError('D /private/review.json [--template]')
+  d=sys.argv[1];p=Path(sys.argv[2]).resolve()
+  if p.is_relative_to(root):raise ValueError('private record belongs outside site')
+  current=snapshot(d)
+  if len(sys.argv)==4:
+   if sys.argv[3]!='--template':raise ValueError('flag')
+   with p.open('x') as f:json.dump(current,f,indent=2,ensure_ascii=False)
+   p.chmod(0o600)
+  else:sys.exit(check(json.loads(p.read_text()),current))
+ except Exception as exc:print('RED',exc);sys.exit(1)

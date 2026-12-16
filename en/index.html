@@ -1,0 +1,22 @@
+---
+layout: english
+title: Morning Privacy
+---
+{% assign issues = site.pages | where: "english_issue", true | sort: "issue_date" | reverse %}
+{% assign newest = issues | first %}
+{% if newest %}
+<section class="feature">
+<div class="meta"><strong>Latest issue</strong><time datetime="{{ newest.issue_date }}">{{ newest.edition | escape }}</time></div>
+<div class="top">
+<h1><a href="{{ newest.url | relative_url }}">{{ newest.title | split: ' | ' | first | escape }}</a></h1>
+<div class="lead"><p>{{ newest.description | escape }}</p><a class="cta" href="{{ newest.url | relative_url }}">Read the issue <span>→</span></a></div>
+</div></section>
+{% endif %}
+<div class="intro"><p>Every weekday I pick the privacy stories I’d want to read as a DPO. Read each issue in full in English or Slovak, with links to the original sources.</p>
+<div><a href="{{ site.linkedin }}" rel="noreferrer">Tomáš Mičo · LinkedIn ↗</a><a href="{{ '/en/feed.xml' | relative_url }}">Subscribe via RSS</a></div></div>
+<h2 id="archiv">Previous issues <small>{{ issues.size | minus: 1 }}</small></h2>
+<ul class="archive">
+{% for issue in issues offset:1 %}
+<li><a href="{{ issue.url | relative_url }}"><time datetime="{{ issue.issue_date }}">{{ issue.edition | remove: 'Vydanie za ' | escape }}</time><div><h3>{{ issue.title | split: ' | ' | first | escape }}</h3><p>{{ issue.description | escape }}</p></div><span aria-hidden="true">↗</span></a></li>
+{% endfor %}
+</ul>

@@ -5,7 +5,7 @@
  theme.value=root.dataset.mode||'auto';
  theme.onchange=()=>{
    if(theme.value==='auto') delete root.dataset.mode; else root.dataset.mode=theme.value;
-   try{localStorage.setItem('kava-mode',theme.value)}catch{}
+   try{if(theme.value==='auto')localStorage.removeItem('kava-mode');else localStorage.setItem('kava-mode',theme.value)}catch{}
  };
  const heading=$('h1 a')||$('h1');
  if(!heading)return;
@@ -43,6 +43,8 @@
    const b=el('button','action',label),note=el('div','note'),status=el('div','status');
    status.setAttribute('role','status');
    let native=false;
+   const original=text;
+   b.addEventListener('coffee-prompt',e=>{text=e.detail?e.detail+'\n\n'+original.slice(original.indexOf('\n\n')+2):original;native=!!navigator.share&&(!navigator.canShare||navigator.canShare({text}));update()});
    try{native=!!navigator.share&&(!navigator.canShare||navigator.canShare({text}))}catch{}
    function update(){note.textContent=native?'Otvorí ponuku zdieľania s otázkou, textom a zdrojmi.':'Skopíruje otázku, text a zdroje do schránky.'}
    const row=el('div','actions'),share=el('button','share');
