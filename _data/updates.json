@@ -22,5 +22,29 @@
         "url": "https://www.yotpo.com/blog/notice-of-security-incident/"
       }
     ]
+  },
+  {
+    "id": "cnil-processor-criteria-2026-12-21",
+    "case": "edpb-cnil-gdpr-processor-2026",
+    "day": "2026-12-21",
+    "checked": "2026-12-21T16:02:59+01:00",
+    "sk": {
+      "title": "Francúzsky úrad zverejnil 76 kritérií pre európsku certifikáciu sprostredkovateľov",
+      "text": "Francúzsky úrad na ochranu údajov CNIL zverejnil 21. decembra francúzske aj anglické znenie kritérií, ktoré Európsky výbor pre ochranu údajov schválil 15. decembra. Kým sa pripravuje akreditácia certifikačných orgánov, kritériá už možno využiť pri preverovaní dodávateľa. Napríklad podľa bodu C4.05 má sprostredkovateľ po výmaze osobných údajov z aktívnej databázy oznámiť klientovi dátum výmazu aj to, po akej dobe sa automaticky vymažú zálohy."
+    },
+    "en": {
+      "title": "French privacy regulator publishes 76 criteria for European certification of data processors",
+      "text": "On 21 December, France’s data protection authority CNIL published the French and English versions of the criteria approved by the European Data Protection Board on 15 December. While preparations for accrediting certification bodies are under way, customers can already use the criteria to assess a supplier. Under criterion C4.05, for example, a processor that deletes personal data from its active database must tell the client both the date of deletion and how long it takes for backups to be deleted automatically."
+    },
+    "sources": [
+      {
+        "label": "CNIL",
+        "url": "https://www.cnil.fr/fr/approbation-certification-sous-traitant-rgpd"
+      },
+      {
+        "label": "GDPR Processor · C4.05 (PDF, p. 37)",
+        "url": "https://www.cnil.fr/sites/default/files/2026-12/certification_gdpr_processor.pdf#page=37"
+      }
+    ]
   }
 ]
