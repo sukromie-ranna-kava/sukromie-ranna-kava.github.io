@@ -57,3 +57,11 @@ V pondelok prever piatok, sobotu a nedeľu osobitne vrátane oznámení zverejne
 Ak nie je k dispozícii prihlásený git, vychádzaj z aktuálneho main a overenej úplnej kópie repozitára. GitHub poskytne SHA main, SHA jeho stromu a celý výsledok GET git/trees/SHA?recursive=1. Mimo webu priprav base.json s kľúčmi repo (owner/name), branch (main), head (SHA commitu), tree (celá odpoveď pre strom). Zachovaj všetky kontroly vrátane súkromného review.json a GREEN.
 
 Spusti python3 _publish.py D /private/review.json --prepare-github /private/base.json. Režim iba pripraví zoznam šiestich overených súborov a odtlačky. Pred zápisom potvrď zhodu main, rodiča a základného stromu. Cez GitHub vytvor nad týmto stromom iba šesť povolených blobov vrátane oboch PNG, porovnaj SHA každého s výstupom a over celý rozdiel stromov pred vytvorením commitu. Aktualizuj main len s expected_sha rodiča a force=false. Pri konflikte zastav a zopakuj kontrolu s novým základom. Over SHA main, úspech Pages a text na oboch URL. Nikdy nezapisuj súkromné súbory. Samotná príprava ani commit nie sú potvrdením nasadenia.
+
+## 2.0 • Výber, váženie a zdroje
+
+Titulka, perex, karty a pick 1 sledujú najsilnejší príbeh bez ohľadu na poradie v súbore. Hodnoť zmenu práce DPO (35 %), dosah (25 %), novosť (20 %), časovú citlivosť (10 %) a slovenskú relevanciu (10 %). Päť bodov znamená zásadnú zmenu v praxi, štyri prenositeľný záver, tri užitočný detail. Slabšie správy spravidla vynechaj. Kvalitný zdroj je podmienka. Agregátor a jeho prepisy samy nestačia. Vyhľadaj originál alebo médium s vlastným overením.
+
+Samostatne prever slovenské a české úrady, súdy a predpisy vrátane prípravy zákonov, inštitúcie EÚ a Úradný vestník. Vychádzaj výlučne z verejných podkladov. Vlastné zapojenie autora vyžaduje predchádzajúce schválenie formulácie. Praktický krok uveď iba tam, kde je podložený a čitateľ vie, koho sa týka.
+
+Cieľom je 4–6 plných správ, po zavedení krátkeho formátu aj 2–5 stručných a najviac jedna záverečná zaujímavosť v rámci plných správ. Pri slabom dni menej. Výraznú koncentráciu na jedinú krajinu alebo prekročenie rozsahu vysvetli v súkromnej kontrole. Dôvody výberu, interné výnimky ani kontrolný záznam nepatria do verejných dát.
