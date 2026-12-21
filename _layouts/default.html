@@ -55,6 +55,9 @@
 <nav><a href="{{ '/' | relative_url }}#archiv">← Všetky vydania</a><time datetime="{{ page.issue_date }}">{{ page.edition | escape }}</time></nav>
 <main id="obsah" class="issue">
 <div class="stories">{{ content }}</div>
+{% assign edition_key = page.issue_date | append: "" %}
+{% assign detail = site.data.editions[edition_key].display %}
+{% if detail %}<template id="edition-data">{{ detail | jsonify | escape }}</template>{% endif %}
 <template id="questions">{% for entry in page.questions %}<p data-topic="{{ entry[0] | escape }}">{{ entry[1] | escape }}</p>{% endfor %}</template>
 </main>
 {% else %}

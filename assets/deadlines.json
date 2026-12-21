@@ -1,0 +1,12 @@
+---
+layout: null
+---
+{%- assign issues = site.pages | where: "issue", true | sort: "issue_date" | reverse -%}
+{
+{%- for item in issues -%}
+{%- assign key = item.issue_date | append: "" -%}
+{%- assign part = site.data.editions[key] -%}
+{%- unless forloop.first -%},{%- endunless -%}
+{{ key | jsonify }}:{{ part.dates | jsonify }}
+{%- endfor -%}
+}
