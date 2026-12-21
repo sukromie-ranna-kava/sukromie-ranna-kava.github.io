@@ -1,16 +1,28 @@
 """Publish one new public edition in a fresh checkout. No private report inputs."""
 from pathlib import Path
-import json,os,subprocess as sp,sys,datetime,re,yaml
+import hashlib,json,os,subprocess as sp,sys,datetime,re,yaml
 os.chdir(Path(__file__).resolve().parent)
 def git(*args):
  return sp.check_output(['git',*args],text=True).strip()
 def require(ok,msg):
  if not ok:raise SystemExit(msg)
+def load_private_checks():
+ name=os.environ.get('KAVA_PRIVATE_PATTERNS')
+ require(name,'Set KAVA_PRIVATE_PATTERNS to a private file outside this tree')
+ path=Path(name)
+ require(path.is_absolute() and not path.is_symlink() and path.is_file() and not path.resolve().is_relative_to(Path.cwd()),'Invalid private checks path')
+ require(path.stat().st_mode & 0o077==0,'Private checks require user-only permissions')
+ words=[s.strip().casefold() for s in path.read_text(encoding="utf-8").splitlines() if s.strip()]
+ require(any(hashlib.sha256(w.encode()).hexdigest()=="5b67bb62f2c2b731d701bc04a5788de371996f3496f602965ea2840d23b9ec2c" for w in words),'Missing required private checks')
+ return words
+def reject_private(text):
+ require(not any(w in text.casefold() for w in private_checks),'Private reference in public output')
 def review():
  rc=sp.run([sys.executable,'_quality.py',d,sys.argv[2]]).returncode
  if rc:sys.exit(rc)
 prepare=len(sys.argv)==5 and sys.argv[3]=='--prepare-github'
 require(len(sys.argv)==3 or prepare,'Usage: python _publish.py YYYY-MM-DD /private/review.json [--prepare-github /private/base.json]')
+private_checks=load_private_checks()
 d=sys.argv[1]
 require(datetime.date.fromisoformat(d).isoformat()==d,'Invalid date')
 target='sukromie-ranna-kava/sukromie-ranna-kava.github.io'
@@ -48,7 +60,8 @@ else:
 for path in paths[:2]:
  p=Path(path);require(p.is_file() and not p.is_symlink(),'Missing public input')
  text=p.read_text()
- require(not re.search(r'(?i)chatgpt\.com/(?:c/|space|library)|sandbox:|libfile_|mail\.google\.com|@pdp\.gov\.sk|\{[%{]|<script|javascript:|automations\.peek',text),'Unsafe or private content')
+ reject_private(text)
+ require(not re.search(r'(?i)chatgpt\.com/(?:c/|space|library)|sandbox:|libfile_|mail\.google\.com|\{[%{]|<script|javascript:|automations\.peek',text),'Unsafe or private content')
 f=yaml.safe_load(Path(paths[0]).read_text().split('---\n',2)[1])
 require(set(f)<=set('layout issue issue_date edition title description permalink questions published_at'.split()) and f['layout']=='default','Unexpected metadata')
 sp.run([sys.executable,'_build.py'],check=True)
@@ -57,7 +70,8 @@ for path in paths:
  p=Path(path)
  require(p.is_file() and not p.is_symlink() and p.resolve()==p.absolute(),'Unexpected file or link')
  if p.suffix in ('.json','.md','.txt'):
-  require(not re.search(r'(?i)chatgpt\.com/(?:c/|space|library)|sandbox:|libfile_|mail\.google\.com|@pdp\.gov\.sk|automations\.peek',p.read_text()),'Private reference in public output')
+  reject_private(p.read_text())
+  require(not re.search(r'(?i)chatgpt\.com/(?:c/|space|library)|sandbox:|libfile_|mail\.google\.com|automations\.peek',p.read_text()),'Private reference in public output')
 if prepare:
  public={f:blob(f) for f in paths}
  require(public[paths[-1]]!=blobs[paths[-1]],'Unchanged catalogue')
