@@ -1,7 +1,7 @@
 (async()=>{
  const en=document.documentElement.lang==='en',t=(a,b)=>en?b:a;
  const $=id=>document.getElementById(id),status=$('privacy-status'),on=$('offline-on'),off=$('offline-off'),clear=$('erase');
- const keys=['kava-mode','coffee:marks','coffee:prefs','coffee:seen'];
+ const keys=['kava-mode','coffee:marks','coffee:prefs','coffee:seen','coffee:reader'];
  const available=!!navigator.serviceWorker&&!!window.caches;
  const ours=sw=>sw&&new URL(sw.scriptURL).pathname==='/sw.js';
  const workers=r=>[r?.active,r?.waiting,r?.installing].filter(Boolean);

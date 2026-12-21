@@ -50,7 +50,7 @@
   <a class="brand" href="{{ '/en/' | relative_url }}"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 14h25v5q0 12-12 12T4 19Z M29 16q11-2 7 6-2 3-8 3M2 35h31M12 10c4-3-4-4 0-8m8 8c4-3-4-4 0-8"/></svg>{{ 'Morning Privacy' | escape }}</a>
   <div class="tools"><button hidden id="personal">My coffee</button><select id="theme" hidden aria-label="Theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
 </header>
-<nav class="menu" aria-label="Main menu"><a href="/en/archive/">Search</a><a href="/en/breaches/">Breaches</a><a href="/en/decisions/">Decisions</a><a href="/en/week/">Weekly picks</a><a href="/en/radar/">Radar</a><a href="/en/quiz/">Your call</a><a href="/en/saved/">Saved</a><a class="lang" href="{{ page.other | default: '/' }}" lang="sk">Slovensky</a></nav>
+<nav class="menu" aria-label="Main menu"><a href="/en/#archiv">Issues</a><a href="/en/breaches/">Breaches</a><a href="/en/decisions/">Decisions</a><a href="/en/archive/">Search</a><a class="lang" href="{{ page.other | default: '/' }}" lang="sk">Slovensky</a></nav>
 {% if page.english_issue %}
 <nav><a href="{{ '/en/' | relative_url }}#archiv">← All issues</a><time datetime="{{ page.issue_date }}">{{ page.edition | escape }}</time></nav>
 <main id="obsah" class="issue">
@@ -61,5 +61,5 @@
 <main id="obsah">{{ content }}</main>
 {% endif %}
 {% if page.english_issue %}<aside class="follow"><strong>Coffee tomorrow?</strong><span>A fresh edition every weekday.</span><a href="{{ '/en/feed.xml' | relative_url }}">Subscribe via RSS</a></aside>{% endif %}
-<footer><a href="/en/about/">How it works</a><a href="https://github.com/sukromie-ranna-kava/sukromie-ranna-kava.github.io" rel="noreferrer">Source code ↗</a><button id="install" hidden>Install app</button><a href="{{ site.linkedin }}" rel="noreferrer">Tomáš Mičo · LinkedIn ↗</a><a href="{{ '/en/privacy/' | relative_url }}">Privacy and offline mode</a><a href="{{ '/en/feed.xml' | relative_url }}">RSS</a><a href="{{ '/en/' | relative_url }}#archiv">All issues</a><a href="#obsah">Back to top ↑</a></footer>
+<footer><a href="/en/week/">Weekly picks</a><a href="/en/radar/">Radar</a><a href="/en/quiz/">Your call</a><a href="/en/saved/">Saved</a><a href="/en/about/">How it works</a><a href="https://github.com/sukromie-ranna-kava/sukromie-ranna-kava.github.io" rel="noreferrer">Source code ↗</a><button id="install" hidden>Install app</button><a href="{{ site.linkedin }}" rel="noreferrer">Tomáš Mičo · LinkedIn ↗</a><a href="{{ '/en/privacy/' | relative_url }}">Privacy and offline mode</a><a href="{{ '/en/feed.xml' | relative_url }}">RSS</a><a href="{{ '/en/' | relative_url }}#archiv">All issues</a><a href="#obsah">Back to top ↑</a></footer>
 </body></html>

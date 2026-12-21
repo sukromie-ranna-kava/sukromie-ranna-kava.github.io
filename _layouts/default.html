@@ -50,7 +50,7 @@
   <a class="brand" href="{{ '/' | relative_url }}"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 14h25v5q0 12-12 12T4 19Z M29 16q11-2 7 6-2 3-8 3M2 35h31M12 10c4-3-4-4 0-8m8 8c4-3-4-4 0-8"/></svg>{{ site.title | escape }}</a>
   <div class="tools"><button hidden id="personal">Moja káva</button><select id="theme" hidden aria-label="Farebný režim"><option value="auto">Podľa systému</option><option value="light">Svetlý</option><option value="dark">Tmavý</option></select></div>
 </header>
-<nav class="menu" aria-label="Hlavná ponuka"><a href="/archiv/">Hľadať</a><a href="/uniky/">Úniky</a><a href="/rozhodnutia/">Rozhodnutia</a><a href="/tyzden/">Výber týždňa</a><a href="/radar/">Radar</a><a href="/kviz/">Ako by ste rozhodli?</a><a href="/ulozene/">Uložené</a><a class="lang" href="{% if page.issue %}/en/issues/{{ page.issue_date }}/{% else %}{{ page.other | default: '/en/' }}{% endif %}" lang="en">English</a></nav>
+<nav class="menu" aria-label="Hlavná ponuka"><a href="/#archiv">Vydania</a><a href="/uniky/">Úniky</a><a href="/rozhodnutia/">Rozhodnutia</a><a href="/archiv/">Hľadať</a><a class="lang" href="{% if page.issue %}/en/issues/{{ page.issue_date }}/{% else %}{{ page.other | default: '/en/' }}{% endif %}" lang="en">English</a></nav>
 {% if page.issue %}
 <nav><a href="{{ '/' | relative_url }}#archiv">← Všetky vydania</a><time datetime="{{ page.issue_date }}">{{ page.edition | escape }}</time></nav>
 <main id="obsah" class="issue">
@@ -61,5 +61,5 @@
 <main id="obsah">{{ content }}</main>
 {% endif %}
 {% if page.issue %}<aside class="follow"><strong>Dáme si kávu aj zajtra?</strong><span>Nové vydanie každý pracovný deň.</span><a href="{{ '/feed.xml' | relative_url }}">Odoberať cez RSS</a></aside>{% endif %}
-<footer><a href="/o-projekte/">Ako vzniká Káva</a><a href="https://github.com/sukromie-ranna-kava/sukromie-ranna-kava.github.io" rel="noreferrer">Zdrojový kód ↗</a><button id="install" hidden>Nainštalovať</button><a href="{{ site.linkedin }}" rel="noreferrer">Tomáš Mičo · LinkedIn ↗</a><a href="{{ '/sukromie/' | relative_url }}">Súkromie a offline režim</a><a href="{{ '/feed.xml' | relative_url }}">RSS</a><a href="{{ '/' | relative_url }}#archiv">Archív vydaní</a><a href="#obsah">Späť hore ↑</a></footer>
+<footer><a href="/tyzden/">Výber týždňa</a><a href="/radar/">Radar</a><a href="/kviz/">Ako by ste rozhodli?</a><a href="/ulozene/">Uložené</a><a href="/o-projekte/">Ako vzniká Káva</a><a href="https://github.com/sukromie-ranna-kava/sukromie-ranna-kava.github.io" rel="noreferrer">Zdrojový kód ↗</a><button id="install" hidden>Nainštalovať</button><a href="{{ site.linkedin }}" rel="noreferrer">Tomáš Mičo · LinkedIn ↗</a><a href="{{ '/sukromie/' | relative_url }}">Súkromie a offline režim</a><a href="{{ '/feed.xml' | relative_url }}">RSS</a><a href="{{ '/' | relative_url }}#archiv">Archív vydaní</a><a href="#obsah">Späť hore ↑</a></footer>
 </body></html>

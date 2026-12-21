@@ -44,3 +44,22 @@
 .metric{display:flex;justify-content:space-between;padding:.8rem 0;align-items:center}
 .metric strong{font:700 1.7rem Space,sans-serif}
 @media(max-width:680px){.weekdesk{grid-template-columns:1fr}}
+.storyMenu summary,.atlasPanel summary{cursor:pointer;color:var(--green);font:700 15px/1.5 DM,sans-serif;padding:11px 0;width:fit-content}
+.storyMenu summary{list-style:none}
+.storyMenu summary::-webkit-details-marker{display:none}
+.storyMenu[open],.atlasPanel[open]{border-block:1px solid var(--line);padding-bottom:10px}
+.storyMenu[open] summary{text-decoration:underline}
+.audio[hidden],.whole[hidden],.sections[hidden],.stories[hidden],.espresso[hidden]{display:none}
+.issuesNav{margin:24px 0}.issuesNav a[rel=next]{margin-left:auto}
+.espresso h1{margin:20px 0}
+@media(max-width:700px){
+ .issue h1,.feature h1{font-size:clamp(32px,9vw,48px)}
+ .issue .reader{padding:9px;margin:9px 0;gap:6px}
+ .reader .bar{width:100%}.reader .bar button{flex:1;padding:10px 4px}
+ .espresso .rowStory{gap:4px;padding-block:12px}
+ .espresso h1{margin:16px 0}
+ .issue article{padding:15px 0;margin:0}
+ .issue .copy p{margin-bottom:10px}
+ .issue .top{margin-block:16px}
+}
+@media print{.storyMenu,.issuesNav{display:none}}
