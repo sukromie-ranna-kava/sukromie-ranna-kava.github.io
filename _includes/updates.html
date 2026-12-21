@@ -1,0 +1,28 @@
+{% assign cutoff = newest.issue_date | date: "%Y-%m-%d" %}
+{% assign shown = 0 %}
+{% for entry in site.data.updates reversed %}
+  {% if entry.day > cutoff %}
+    {% assign story = entry[include.lang] %}
+    {% if shown == 0 %}
+    <section class="bulletins" aria-labelledby="latest">
+      <h2 id="latest">{% if include.lang == 'sk' %}Práve sa deje{% else %}Latest updates{% endif %}</h2>
+    {% endif %}
+    <details id="news-{{ entry.id | escape }}"{% if shown == 0 %} open{% endif %}>
+      <summary>
+        <time datetime="{{ entry.checked | escape }}">{{ entry.checked | slice: 8, 2 }}.{{ entry.checked | slice: 5, 2 }}. · {{ entry.checked | slice: 11, 5 }} {% if entry.checked contains '+02:00' %}CEST{% else %}CET{% endif %}</time>
+        <span>{{ story.title | escape }}</span>
+      </summary>
+      <div class="bulletin-body">
+        <p>{{ story.text | escape }}</p>
+        <div class="bulletin-links">
+          {% for source in entry.sources %}
+            {% assign scheme = source.url | slice: 0, 8 %}
+            {% if scheme == 'https://' %}<a href="{{ source.url | escape }}" rel="noreferrer noopener">{{ source.label | escape }} ↗</a>{% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </details>
+    {% assign shown = shown | plus: 1 %}
+  {% endif %}
+{% endfor %}
+{% if shown > 0 %}</section>{% endif %}

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ikea-no-2026-12-21",
+    "case": "yotpo-2026-12",
+    "day": "2026-12-21",
+    "checked": "2026-12-21T12:05:00+01:00",
+    "sk": {
+      "title": "Aj pri recenzii pod prezývkou mohla uniknúť e-mailová adresa zákazníka IKEA",
+      "text": "IKEA potvrdila agentúre NTB, že incident u dodávateľa Yotpo sa týka aj členov IKEA Family v Nórsku, ktorí hodnotili výrobky do 31. augusta 2024 vrátane. Spolu s krstným menom alebo prezývkou mohla byť podľa IKEA dostupná aj e-mailová adresa. Yotpo potvrdilo neoprávnený prístup k údajom už 14. decembra, no IKEA zatiaľ nevie, koľkých zákazníkov v Nórsku sa incident týka."
+    },
+    "en": {
+      "title": "Reviewing an IKEA product under a nickname may still have exposed an email address",
+      "text": "IKEA told news agency NTB that the incident at its supplier Yotpo also affects IKEA Family members in Norway who rated products on or before 31 August 2024. IKEA said their email addresses may have been exposed alongside a first name or nickname. Yotpo confirmed unauthorised access to data on 14 December, but IKEA does not yet know how many customers in Norway were affected."
+    },
+    "sources": [
+      {
+        "label": "NTB · Bergens Tidende",
+        "url": "https://www.bt.no/innenriks/i/ezPXPQ/ikea-utsatt-for-global-datalekkasje-norske-kunder-rammet"
+      },
+      {
+        "label": "Yotpo",
+        "url": "https://www.yotpo.com/blog/notice-of-security-incident/"
+      }
+    ]
+  }
+]

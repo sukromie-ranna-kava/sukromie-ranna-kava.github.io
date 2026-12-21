@@ -10,7 +10,9 @@ title: Súkromie k rannej káve
 <div class="top">
 <h1><a href="{{ newest.url | relative_url }}">{{ newest.title | split: ' | ' | first | escape }}</a></h1>
 <div class="lead"><p>{{ newest.description | escape }}</p><a class="cta" href="{{ newest.url | relative_url }}">Prečítať vydanie <span>→</span></a></div>
-</div></section>
+</div>
+{% include updates.html lang='sk' %}
+</section>
 {% endif %}
 <div class="intro"><p>Každé pracovné ráno vyberám zo sveta ochrany osobných údajov to, čo by som sám chcel vedieť ako DPO. Úniky dát, rozhodnutia, technológie a občas aj nejakú absurditu.</p>
 <div><a href="{{ site.linkedin }}" rel="noreferrer">Tomáš Mičo · LinkedIn ↗</a><a href="{{ '/feed.xml' | relative_url }}">Odoberať cez RSS</a></div></div>

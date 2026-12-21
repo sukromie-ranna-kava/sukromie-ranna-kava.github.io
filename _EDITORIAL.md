@@ -43,3 +43,13 @@ Každý incident a rozhodnutie má case a events s odkazmi a dátumami podľa pr
 V pondelok vlož do objektu @ s n=1 nedeľného vydania pole weekly. Obsahuje 1 až 5 rôznych správ z pondelka až nedele podľa uzávierok v poradí výberu. Riadok má tri hodnoty ["YYYY-MM-DD#n","Konkrétny dôvod výberu po slovensky.","Specific reason for including this story in English."]. Vyber po prečítaní celého týždňa, nepridávaj archívne opravy ani dve správy o tom istom prípade. Kvíz maximálne raz za týždeň po overení zdroja a výsledku. Chýbajúci vhodný prípad zdokumentuj súkromne.
 
 V piatok v súkromnom audite skontroluj aj funkcie archívu. Prvý piatok v mesiaci over všetky vydania, odkazy, obsah po presmerovaní, jazyky, RSS, Radar, režim offline, ochranu súkromia a bezpečnosť. Pri zmene dátových tokov urob kontrolu pred nasadením. Bez zmien webu počas auditu. Na publikovanie naďalej platí pôvodná kontrola GREEN a šesť povolených súborov.
+
+## Práve sa deje / Latest updates
+
+Samostatné verejné novinky medzi vydaniami. Jediným výstupom priebežného behu na main je _data/updates.json, v poradí od najstaršej po najnovšiu. HTML vytvára Jekyll v oboch jazykoch. Po novej uzávierke sa staré správy na titulke automaticky skryjú, v histórii Git zostávajú verejné. Denný archív, Radar a RSS počítajú len vydania.
+
+Z pôvodných verejných zdrojov over novinku, dátum a súčasný stav. Pred zápisom nezávisle znovu prečítaj zdroje, over SK/EN texty a duplicity. Dátum day označuje prvé oznámenie alebo podstatnú novinku v miestnom čase, checked je čas overenia ISO 8601 s posunom Europe/Madrid a sekundami. Pole case spája pokračovania, id je jedinečné pre udalosť. Spoločné odkazy uvádzaj priamo vo formáte HTTPS. Žiadne pracovné poznámky, súkromné zdroje, osobné kontakty, HTML ani texty tretích strán bez redakčnej kontroly.
+
+Pracuj s aktuálnym main. Pred pridaním odlož presnú kópiu pôvodného JSON mimo webu. Po doplnení spusti python3 _live.py POVODNY_JSON POSLEDNA_UZAVIERKA AKTUALNY_CAS_ISO. Výsledok VALID je technický predpoklad. Pri redakčnej neistote alebo chybe nepublikuj. Odovzdaj iba presne overený JSON s kontrolou pôvodnej SHA. Pri konflikte načítaj aktuálnu verziu a opakuj kontrolu bez prepisu cudzích zmien. Skontroluj commit a obe titulky. Ranné vydania podliehajú pôvodnej kontrole GREEN.
+
+Čítanie priebežných správ nepridáva sledovanie ani úložisko. Text je v HTML, zdroj sa otvorí iba po kliknutí bez odovzdania referera. Ak si čitateľ zvolí režim offline, kópia titulky podlieha rovnakým pravidlám obnovy a vymazania ako zvyšok rozhrania.
