@@ -43,6 +43,7 @@ if __name__=='__main__':
  card('assets/kontrast.png','Tomáš Mičo','Súkromie k rannej káve')
  card('assets/english.png','Tomáš Mičo','Morning Privacy')
  topics=json.loads(Path('assets/labels.json').read_text())
+ labels_en=json.loads(Path('_data/source_labels.json').read_text())
  cat=[]
  for f in sorted(Path('vydania').glob('*.md'),reverse=True):
   day=f.stem;dt=date.fromisoformat(day)
@@ -53,7 +54,7 @@ if __name__=='__main__':
   for line in rows:
    if line.startswith('@'):
     meta=json.loads(line[1:]);n=meta.pop('n')
-    assert n not in extra and set(meta)<=set('quiz case events articles sector fine q intro pick compare note archive quick'.split())
+    assert n not in extra and set(meta)<=set('quiz case events articles sector fine q intro pick compare note archive quick weekly'.split())
     extra[n]=meta
   rows=[r for r in rows if not r.startswith('@')]
   assert all(0<n<len(rows) for n in extra)
@@ -83,7 +84,7 @@ if __name__=='__main__':
     assert all(c in topics['country'] or re.fullmatch('[A-Z]{2}',c) for c in countries.split(',')) and all(c in topics['topic'] for c in t.split(',')) and 1<=int(rank)<=5,(day,tags)
     links=list(dict.fromkeys(re.findall(r'\]\((https?://[^\s)]+(?:\([^)]*\)[^)]*)?)\)',content)))
     assert links and all(urlparse(l).hostname for l in links),(day,h)
-    src=' · '.join('[Source '+str(j+1)+']('+l+')' for j,l in enumerate(links))
+    src=' · '.join('['+labels_en.get(l,'Source '+str(j+1))+']('+l+')' for j,l in enumerate(links))
     desc=desc.replace(r'\n','\n\n')
     assert desc.strip() and (len(content)<500 or len(desc)>=180) and eh not in questions and extra[i]['q'].endswith('?'),(day,i)
     questions[eh]=extra[i]['q']
@@ -97,7 +98,10 @@ if __name__=='__main__':
      assert date.fromisoformat(dt0)<=dt and 1<=j<=len(links)
     cat.append(dict(**details,src=links,question=info['questions'][h],lead=[body.split("## ")[0].strip(),info["description"],title,intro] if i==1 else [],day=day,week=(dt-timedelta(days=dt.weekday())).isoformat(),n=i,k=k,c=countries.split(','),o=org,t=t.split(','),r=int(rank),h=[h,eh],b=[' '.join(text.split()),desc]))
   perex=next(v['quick'][1] for v in extra.values() if v.get('pick')==1)
-  page('en/issues/'+day+'.md',dict(layout='english',english_issue=True,issue_date=day,edition=ed,title=title+' | Morning Privacy',questions=questions,description=perex,permalink=u,image='/assets/karty/en-'+day+'.png',other=info['permalink']),'\n\n'.join(['# '+title,intro]+out)+'\n')
+  if day>='2026-12-21':
+   from datetime import datetime
+   assert datetime.fromisoformat(str(info['published_at']).replace('Z','+00:00')).tzinfo, 'published_at requires timezone'
+  page('en/issues/'+day+'.md',dict(layout='english',english_issue=True,issue_date=day,edition=ed,title=title+' | Morning Privacy',questions=questions,description=perex,permalink=u,image='/assets/karty/en-'+day+'.png',other=info['permalink'],**({'published_at':info['published_at']} if info.get('published_at') else {})),'\n\n'.join(['# '+title,intro]+out)+'\n')
   card('assets/karty/'+day+'.png',info['edition'].replace('Vydanie za ',''),sk)
   card('assets/karty/en-'+day+'.png',ed,en)
  assert len({x['week'] for x in cat if x.get('quiz')})==sum('quiz' in x for x in cat), 'Multiple cases for a single week'
@@ -108,7 +112,17 @@ if __name__=='__main__':
    assert ref in byid and byid[ref]['day']<x['day'] and a and b
   if x.get('pick'):assert len(x['quick'])==2 and all(x['quick'])
   if 'note' in x:assert len(x['note'])==2 and all(x['note'])
-  if x.get('case'):assert x.get('events')
+  assert bool(x.get('case'))==bool(x.get('events')), 'Pair case and events'
+  assert x['o']!='Datatilsynet', 'Use Datatilsynet-DK or Datatilsynet-NO'
+  if x['day']>='2026-12-21' and x['n']==1 and x['day']==str(date.fromisoformat(x['week'])+timedelta(days=6)):
+   assert x.get('weekly'), 'Missing weekly selection'
+  if 'weekly' in x:
+   assert x['n']==1 and date.fromisoformat(x['day']).weekday()==6
+   assert 1<=len(x['weekly'])<=5 and len({row[0] for row in x['weekly']})==len(x['weekly'])
+   for ref,skwhy,enwhy in x['weekly']:
+    y=byid[ref]
+    assert y['week']==x['week'] and not y.get('archive') and min(len(skwhy),len(enwhy))>20
+  if x['day']>='2026-12-21' and x['k'] in (0,1):assert x.get('case') and x.get('events'), 'Document incident/decision'
   assert not any(tok in str(x) for tok in ('{{','{%','<script','libfile_','chatgpt.com/c/'))
  write('assets/catalog.json',json.dumps(cat,ensure_ascii=False,separators=(',',':')))
  print(len(cat),'stories')

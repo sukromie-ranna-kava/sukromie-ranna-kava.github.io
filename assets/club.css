@@ -35,3 +35,12 @@
 .catchup,.newer,.editor{display:block;padding:15px 18px;margin:18px 0;background:var(--tint);border-left:4px solid var(--mark);font:700 17px/1.5 DM,sans-serif;overflow-wrap:anywhere}.catchup summary{cursor:pointer}.catchup .bar,.compare .bar{margin-top:12px}.catchup input{font:inherit;padding:8px;background:var(--paper);color:var(--ink);border:1px solid var(--line)}.editor p{font-weight:400}.followup .timeline{margin:8px 0;padding:10px 15px;font-size:15px}.rowStory>div,.timeline,.compare .bar>*{min-width:0;overflow-wrap:anywhere}
 @media print{.catchup,.minute,.newer,.followup{display:none}}
 .minute a{grid-template-columns:2.55rem minmax(0,1fr);align-items:start}.minute a small{font:700 24px/1 Bar,sans-serif}.minute h2{border-bottom:3px solid var(--ink)}
+
+.weekdesk{display:grid;grid-template-columns:1.55fr 1fr;gap:1.2rem;margin:2rem 0}
+.weekdesk>div{border-top:3px solid var(--ink);padding:1rem 0;min-width:0}
+.weekdesk a{display:block;color:var(--ink);padding:.65rem 0;line-height:1.35;overflow-wrap:anywhere}
+.weekdesk a:first-child{font:700 1.28rem/1.2 Space,sans-serif}
+.weekdesk a+a,.metric{border-top:1px solid var(--line)}
+.metric{display:flex;justify-content:space-between;padding:.8rem 0;align-items:center}
+.metric strong{font:700 1.7rem Space,sans-serif}
+@media(max-width:680px){.weekdesk{grid-template-columns:1fr}}

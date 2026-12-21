@@ -21,6 +21,9 @@
   <meta name="twitter:image" content="{{ cover | absolute_url }}">
   <title>{{ title | escape }}</title>
   <meta name="description" content="{{ description | escape }}">
+  {% assign sk_path = page.other | default: '/' %}{% assign en_path = page.url %}
+  <link rel="alternate" hreflang="sk" href="{{ sk_path | absolute_url }}">
+  <link rel="alternate" hreflang="en" href="{{ en_path | absolute_url }}">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
   <meta property="og:type" content="{% if page.english_issue %}article{% else %}website{% endif %}">
   <meta property="og:locale" content="en_GB">
@@ -58,5 +61,5 @@
 <main id="obsah">{{ content }}</main>
 {% endif %}
 {% if page.english_issue %}<aside class="follow"><strong>Coffee tomorrow?</strong><span>A fresh edition every weekday.</span><a href="{{ '/en/feed.xml' | relative_url }}">Subscribe via RSS</a></aside>{% endif %}
-<footer><a href="https://github.com/sukromie-ranna-kava/sukromie-ranna-kava.github.io" rel="noreferrer">Source code ↗</a><button id="install" hidden>Install app</button><a href="{{ site.linkedin }}" rel="noreferrer">Tomáš Mičo · LinkedIn ↗</a><a href="{{ '/en/privacy/' | relative_url }}">Privacy and offline mode</a><a href="{{ '/en/feed.xml' | relative_url }}">RSS</a><a href="{{ '/en/' | relative_url }}#archiv">All issues</a><a href="#obsah">Back to top ↑</a></footer>
+<footer><a href="/en/about/">How it works</a><a href="https://github.com/sukromie-ranna-kava/sukromie-ranna-kava.github.io" rel="noreferrer">Source code ↗</a><button id="install" hidden>Install app</button><a href="{{ site.linkedin }}" rel="noreferrer">Tomáš Mičo · LinkedIn ↗</a><a href="{{ '/en/privacy/' | relative_url }}">Privacy and offline mode</a><a href="{{ '/en/feed.xml' | relative_url }}">RSS</a><a href="{{ '/en/' | relative_url }}#archiv">All issues</a><a href="#obsah">Back to top ↑</a></footer>
 </body></html>

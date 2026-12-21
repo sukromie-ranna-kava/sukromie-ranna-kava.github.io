@@ -21,6 +21,9 @@
   <meta name="twitter:image" content="{{ cover | absolute_url }}">
   <title>{{ title | escape }}</title>
   <meta name="description" content="{{ description | escape }}">
+  {% assign sk_path = page.url %}{% assign en_path = page.other | default: '/en/' %}{% if page.issue %}{% assign en_path = '/en/issues/' | append: page.issue_date | append: '/' %}{% endif %}
+  <link rel="alternate" hreflang="sk" href="{{ sk_path | absolute_url }}">
+  <link rel="alternate" hreflang="en" href="{{ en_path | absolute_url }}">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
   <meta property="og:type" content="{% if page.issue %}article{% else %}website{% endif %}">
   <meta property="og:locale" content="sk_SK">
@@ -58,5 +61,5 @@
 <main id="obsah">{{ content }}</main>
 {% endif %}
 {% if page.issue %}<aside class="follow"><strong>Dáme si kávu aj zajtra?</strong><span>Nové vydanie každý pracovný deň.</span><a href="{{ '/feed.xml' | relative_url }}">Odoberať cez RSS</a></aside>{% endif %}
-<footer><a href="https://github.com/sukromie-ranna-kava/sukromie-ranna-kava.github.io" rel="noreferrer">Zdrojový kód ↗</a><button id="install" hidden>Nainštalovať</button><a href="{{ site.linkedin }}" rel="noreferrer">Tomáš Mičo · LinkedIn ↗</a><a href="{{ '/sukromie/' | relative_url }}">Súkromie a offline režim</a><a href="{{ '/feed.xml' | relative_url }}">RSS</a><a href="{{ '/' | relative_url }}#archiv">Archív vydaní</a><a href="#obsah">Späť hore ↑</a></footer>
+<footer><a href="/o-projekte/">Ako vzniká Káva</a><a href="https://github.com/sukromie-ranna-kava/sukromie-ranna-kava.github.io" rel="noreferrer">Zdrojový kód ↗</a><button id="install" hidden>Nainštalovať</button><a href="{{ site.linkedin }}" rel="noreferrer">Tomáš Mičo · LinkedIn ↗</a><a href="{{ '/sukromie/' | relative_url }}">Súkromie a offline režim</a><a href="{{ '/feed.xml' | relative_url }}">RSS</a><a href="{{ '/' | relative_url }}#archiv">Archív vydaní</a><a href="#obsah">Späť hore ↑</a></footer>
 </body></html>

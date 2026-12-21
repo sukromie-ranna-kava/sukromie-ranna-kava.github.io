@@ -22,6 +22,6 @@ CZ - devices,finance 3|mBank tests a payment chip under a fingernail|The termina
 @{"n": 8, "sector": "public", "q": "Which cross-region queries should trigger review even when a user has valid credentials?", "pick": 4, "quick": ["Miestny účet francúzskej daňovej správy umožnil prístup aj mimo regiónu.", "A local French tax account gave access to taxpayers outside its region."]}
 @{"n": 9, "sector": "media", "q": "How would you protect private correspondence in a broad competition disclosure exercise?"}
 @{"n": 10, "sector": "media", "q": "Which tests would reveal whether an age check wrongly excludes eligible users?"}
-@{"n": 11, "q": "What evidence would reveal a change of model behind an unchanged interface?"}
+@{"n":11,"q":"What evidence would reveal a change of model behind an unchanged interface?","sector":"tech"}
 @{"n": 12, "sector": "public", "q": "How would you check whether support preserved the original date of a request?"}
 @{"n": 13, "sector": "finance", "q": "What does tokenisation hide, and who can still link a payment to the cardholder?", "pick": 5, "quick": ["Česká mBank skúša platobný čip pod gélovým nechtom.", "Czech bank mBank is testing a payment chip under a gel nail."]}

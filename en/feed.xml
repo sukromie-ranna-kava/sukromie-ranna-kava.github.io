@@ -17,7 +17,7 @@ permalink: /en/feed.xml
 <link>{{ item.url | absolute_url | xml_escape }}</link>
 <guid isPermaLink="true">{{ item.url | absolute_url | xml_escape }}</guid>
 <description>{{ item.description | xml_escape }}</description>
-{% if item.published_at %}<pubDate>{{ item.published_at | date_to_rfc822 }}</pubDate>{% endif %}
+{% assign stamp = item.published_at | default: site.data.uploads[item.path] %}{% if stamp %}<pubDate>{{ stamp | date_to_rfc822 }}</pubDate>{% endif %}
 </item>
 {% endfor %}
 </channel>

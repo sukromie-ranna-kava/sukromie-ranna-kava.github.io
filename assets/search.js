@@ -17,26 +17,32 @@
    weeks.forEach(w=>$('week').add(new Option(day(w)+' – '+day(end(w)),w)));
  }else{
    options('country',all.flatMap(x=>x.c),v=>label('country',v));
-   options('office',all.map(x=>x.o),v=>v);
+   options('office',all.flatMap(x=>x.o.split('/')),v=>v);
    options('topic',all.flatMap(x=>x.t),v=>label('topic',v));
  }
  for(const x of all)x.full=fold([x.h,x.b,x.lead,x.day,x.o,x.c,x.t,x.c.map(c=>labels.country[c]||c),x.t.map(t=>labels.topic[t])].flat(3).join(' '));
  let limit=20;
  function render(){
    let list;
-   if(weekly)list=all.filter(x=>!x.archive&&x.week===$('week').value).sort((a,b)=>b.r-a.r).slice(0,5);
+   let selected;
+   if(weekly){
+    const pool=all.filter(x=>!x.archive&&x.week===$('week').value);
+    selected=pool.find(x=>x.weekly)?.weekly;
+    list=selected?selected.map(([ref])=>pool.find(x=>x.day+'#'+x.n===ref)).filter(Boolean):pool.sort((a,b)=>b.r-a.r).slice(0,5);
+   }
    else{
     const words=fold($('q').value.trim()).split(/\s+/);
     list=all.filter(x=>(!$('country').value||x.c.includes($('country').value))&&
-     (!$('office').value||x.o===$('office').value)&&(!$('topic').value||x.t.includes($('topic').value))&&words.every(w=>x.full.includes(w)));
+     (!$('office').value||x.o.split('/').includes($('office').value))&&(!$('topic').value||x.t.includes($('topic').value))&&words.every(w=>x.full.includes(w)));
    }
    $('total').textContent=list.length?tr('Počet správ · ','Stories · ')+list.length:tr('Žiadne výsledky. Skús zmeniť výber.','No results. Try changing the filters.');
+   if(weekly&&list.length)$('total').textContent=selected?tr('Redakčný výber','Editor’s picks'):tr('Starší výber podľa hodnotenia','Earlier picks by rating');
    $('results').replaceChildren();
    list.slice(0,limit).forEach((x,i)=>{
     const a=make('a','');a.className='hit';a.href=(en?'/en/issues/':'/vydania/')+x.day+'/#story-'+x.n;
     const meta=[x.archive?(en?"Archive note":"Archívna poznámka"):"",day(x.day),...x.c.map(v=>label('country',v)),x.o==='-'?'':x.o,...x.t.map(v=>label('topic',v))].filter(Boolean);
     const box=make('div','');box.append(make('h3',x.h[en]));
-    let s=x.b[en],start=0;
+    let s=selected?selected[i][en+1]:x.b[en],start=0;
     if(!weekly){const idx=fold(s).indexOf(fold($('q').value.trim().split(/\s+/)[0]));if(idx>130)start=Math.max(0,s.lastIndexOf(' ',idx-45))}
     box.append(make('p',(start?'… ':'')+s.slice(start,start+240).trim()+(s.length>start+240?'…':'')));
     a.append(make('div',meta.join(' · ')),box,make('span','↗'));$('results').append(a);

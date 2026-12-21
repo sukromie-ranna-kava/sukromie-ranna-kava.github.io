@@ -33,3 +33,13 @@ Pri novej funkcii zaznamenaj účel, údaje, príjemcu, spúšťač, trvanie a v
 ## Záverečná čitateľská redakcia
 
 Po faktickej kontrole prečítaj finálny text oboch vydaní od začiatku do konca očami čitateľa bez znalosti rešerše. Pri každom samostatnom bode si over, že aj bez otvorenia zdroja je zrejmé, kto a v akej veci konal, čo pribudlo, aký je stav a čím je konkrétny prípad zaujímavý. Doplň nevyhnutný kontext z overených zdrojov, odstráň vatu, nejasné skratky či preklady a opakovania. Dôvod výberu nech vyplýva z faktov v texte. Každý titulok, perex, krátky náhľad, otázka aj záver musia zodpovedať textu a zachovať neistotu. Prečítaj SK a EN osobitne a porovnaj význam aj pri samostatne zobrazených položkách. Po oprave si text znovu prečítaj, regeneruj odvodené súbory a kontrolné odtlačky. Do súkromného auditného záznamu zapíš výsledok čitateľskej kontroly vrátane konkrétnych úprav a prípadných nejasností. Bez dokončenej redakcie neoznač vydanie za GREEN ani ho nepublikuj.
+
+## 1.1 • Údržba od uzávierky 2026-12-21
+
+Denne používaj aktuálny main. Over nasadenie 1.1 podľa tejto sekcie. Uchovaj existujúce ID a poradie správ. Pridaj do SK YAML published_at ako citovaný čas redakčného vydania ISO 8601 s časovým posunom, až keď je čas vydania známy. EN ho preberie. Staršie RSS používajú prvý commit každej stránky v _data/uploads.json. Predchádzajúce záznamy nikdy neposúvaj na čas nového buildu.
+
+Každý incident a rozhodnutie má case a events s odkazmi a dátumami podľa pravidiel vyššie. Pri pokračovaní skontroluj posledných 14 dní aj celý katalóg a vynechaj už uložené udalosti. Ak poznáš len dátum oznámenia, uveď práve oznámenie. Pri prierezových témach nevynucuj sektor. Použi Datatilsynet-DK alebo Datatilsynet-NO, pri viacerých orgánoch oddeľ kódy lomkou. Skontroluj otázky, filtre a väzby, zhodu oboch jazykov, RSS a odkazy. Doplnenie archívu odovzdaj zvlášť.
+
+V pondelok vlož do objektu @ s n=1 nedeľného vydania pole weekly. Obsahuje 1 až 5 rôznych správ z pondelka až nedele podľa uzávierok v poradí výberu. Riadok má tri hodnoty ["YYYY-MM-DD#n","Konkrétny dôvod výberu po slovensky.","Specific reason for including this story in English."]. Vyber po prečítaní celého týždňa, nepridávaj archívne opravy ani dve správy o tom istom prípade. Kvíz maximálne raz za týždeň po overení zdroja a výsledku. Chýbajúci vhodný prípad zdokumentuj súkromne.
+
+V piatok v súkromnom audite skontroluj aj funkcie archívu. Prvý piatok v mesiaci over všetky vydania, odkazy, obsah po presmerovaní, jazyky, RSS, Radar, režim offline, ochranu súkromia a bezpečnosť. Pri zmene dátových tokov urob kontrolu pred nasadením. Bez zmien webu počas auditu. Na publikovanie naďalej platí pôvodná kontrola GREEN a šesť povolených súborov.

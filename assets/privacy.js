@@ -12,7 +12,7 @@
    const r=await reg();
    if(workers(r).some(ours)&&!await r.unregister())throw Error();
   }
-  if(window.caches){for(const k of await names())await caches.delete(k);if((await names()).length)throw Error()}
+  if(window.caches){await caches.delete("coffee-pinned");for(const k of await names())await caches.delete(k);if((await names()).length)throw Error()}
  }
  async function start(){
   const r=await reg();if(workers(r).some(x=>!ours(x)))throw Error();
