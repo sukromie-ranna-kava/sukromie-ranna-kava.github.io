@@ -15,6 +15,9 @@ def validate(x,sk):
  k=x['k'];short=k==4
  verify(bool(x['src']) and all(urlparse(s).scheme=='https' for s in x['src']),'Use HTTPS evidence')
  verify(x.get('scope','') in ('','eu','home'),'scope')
+ scope=x.get('scope')
+ if scope=='home':verify(set(x['c']) & {'SK','CZ'},'Scope does not match countries')
+ if scope=='eu':verify('EU' in x['c'],'Scope does not match countries')
  if short:
   verify(x.get('type') in ['decision','breach','reading'] and 'act' not in x,'Brief type or action')
   verify(all(0<len(s.strip())<=280 for s in (re.sub(r'\[[^]]*\]\([^)]+\)','',sk),x['b'][1])),'Brief length')
@@ -44,7 +47,7 @@ def aggregate(u):
  return any(h==s or h.endswith('.'+s) for s in policy['aggregators'])
 def selection(rows):
  full=[x for x in rows if x['k']!=4]
- return dict(full=len(full),briefs=len(rows)-len(full),breaches=sum(x['k']==0 for x in full),countries=dict(Counter(c for x in full for c in set(x['c']) if c not in ('EU','INT'))),eu=any(x.get('scope')=='eu' for x in rows),home=any(x.get('scope')=='home' for x in rows),aggregators=[x['n'] for x in rows if all(map(aggregate,x['src']))],low=[x['n'] for x in rows if x['r']<3],lead=next(x['n'] for x in rows if x.get('pick')==1))
+ return dict(full=len(full),no_action=[x['n'] for x in full if x['k'] in (0,1,2) and 'act' not in x],briefs=len(rows)-len(full),breaches=sum(x['k']==0 for x in full),countries=dict(Counter(c for x in full for c in set(x['c']) if c not in ('EU','INT'))),eu=any(x.get('scope')=='eu' for x in rows),home=any(x.get('scope')=='home' for x in rows),aggregators=[x['n'] for x in rows if all(map(aggregate,x['src']))],low=[x['n'] for x in rows if x['r']<3],lead=next(x['n'] for x in rows if x.get('pick')==1))
 def review_selection(a,b,require,note,pending):
  s=a['selection']
  for k,v in b['selection'].items():
@@ -57,6 +60,7 @@ def review_selection(a,b,require,note,pending):
   for k in ('action','local','deadlines','facts','status_check'):
    if a['items'][n].get(k)!=('na' if expected[k]=='na' else 'ok'):pending.append(n+' '+k)
  print('Full',s['full'],'· briefs',s['briefs'],'· incidents',s['breaches'],'· lead',s['lead'])
- print('Countries',s['countries'])
+ print('Bez „Čo s tým“:',', '.join(map(str,s['no_action'])) or '—')
+ print('Countries' ,s['countries'])
  print('EU',s['eu'],'· SK/CZ',s['home'])
  print('Aggregator-only',s['aggregators'],'· low priority',s['low'])

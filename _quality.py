@@ -26,6 +26,7 @@ def snapshot(d):
  if d>=FORMAT2_FROM:
   result['selection']=dict(**selection(stories),eu_reason='',home_reason='',override='')
   for x in stories:
+   if x['n'] in result['selection']['no_action']:result['items'][str(x['n'])]['action_reason']=''
    for name,k in [('action','act'),('local','local'),('deadlines','deadlines'),('facts','facts'),('status_check','status')]:
     result['items'][str(x['n'])][name]='hold' if k in x else 'na'
  return result
