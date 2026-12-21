@@ -1,6 +1,6 @@
 """Publish one new public edition in a fresh checkout. No private report inputs."""
 from pathlib import Path
-import hashlib,json,os,subprocess as sp,sys,datetime,re,yaml
+import stat,json,os,subprocess as sp,sys,datetime,re,yaml
 os.chdir(Path(__file__).resolve().parent)
 def git(*args):
  return sp.check_output(['git',*args],text=True).strip()
@@ -11,9 +11,13 @@ def load_private_checks():
  require(name,'Set KAVA_PRIVATE_PATTERNS to a private file outside this tree')
  path=Path(name)
  require(path.is_absolute() and not path.is_symlink() and path.is_file() and not path.resolve().is_relative_to(Path.cwd()),'Invalid private checks path')
- require(path.stat().st_mode & 0o077==0,'Private checks require user-only permissions')
- words=[s.strip().casefold() for s in path.read_text(encoding="utf-8").splitlines() if s.strip()]
- require(any(hashlib.sha256(w.encode()).hexdigest()=="5b67bb62f2c2b731d701bc04a5788de371996f3496f602965ea2840d23b9ec2c" for w in words),'Missing required private checks')
+ with os.fdopen(os.open(path,os.O_RDONLY|os.O_NOFOLLOW),'r',encoding='utf-8') as stream:
+  info=os.fstat(stream.fileno())
+  require(stat.S_ISREG(info.st_mode) and info.st_uid==os.geteuid() and info.st_nlink==1 and info.st_mode & 0o077==0,'Private checks require user-only permissions')
+  lines=stream.read().splitlines()
+ require(lines and lines[0]=='# kava-private-v1','Missing private list header')
+ words={line.strip().casefold() for line in lines[1:] if line.strip() and not line.lstrip().startswith('#')}
+ require(len(words)>=3,'Incomplete private checks')
  return words
 def reject_private(text):
  require(not any(w in text.casefold() for w in private_checks),'Private reference in public output')
