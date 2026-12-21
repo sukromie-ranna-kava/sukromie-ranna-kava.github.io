@@ -9,8 +9,11 @@
     {% endif %}
     <details id="news-{{ entry.id | escape }}"{% if shown == 0 %} open{% endif %}>
       <summary>
-        <time datetime="{{ entry.checked | escape }}">{{ entry.checked | slice: 8, 2 }}.{{ entry.checked | slice: 5, 2 }}. · {{ entry.checked | slice: 11, 5 }} {% if entry.checked contains '+02:00' %}CEST{% else %}CET{% endif %}</time>
-        <span>{{ story.title | escape }}</span>
+        <span class="bulletin-date">
+          <time datetime="{{ entry.day | escape }}">{% if include.lang == 'sk' %}Novinka z {{ entry.day | date: "%-d. %-m. %Y" }}{% else %}Update · {{ entry.day | date: "%-d %b %Y" }}{% endif %}</time>
+          <time datetime="{{ entry.checked | escape }}">{% if include.lang == 'sk' %}Overené{% else %}Checked{% endif %} {% assign check_day = entry.checked | slice: 0, 10 %}{% if check_day != entry.day %}{{ check_day | date: "%d.%m." }} {% endif %}{{ entry.checked | slice: 11, 5 }} {% if entry.checked contains '+02:00' %}CEST{% else %}CET{% endif %}</time>
+        </span>
+        <span class="bulletin-title">{{ story.title | escape }}</span>
       </summary>
       <div class="bulletin-body">
         <p>{{ story.text | escape }}</p>

@@ -52,6 +52,10 @@ Z pôvodných verejných zdrojov over novinku, dátum a súčasný stav. Pred z�
 
 Pracuj s aktuálnym main. Pred pridaním odlož presnú kópiu pôvodného JSON mimo webu. Po doplnení spusti python3 _live.py POVODNY_JSON POSLEDNA_UZAVIERKA AKTUALNY_CAS_ISO. Výsledok VALID je technický predpoklad. Pri redakčnej neistote alebo chybe nepublikuj. Odovzdaj iba presne overený JSON s kontrolou pôvodnej SHA. Pri konflikte načítaj aktuálnu verziu a opakuj kontrolu bez prepisu cudzích zmien. Skontroluj commit a obe titulky. Ranné vydania podliehajú pôvodnej kontrole GREEN.
 
+Už z titulku a prvej vety v oboch jazykoch musí byť jasné, kto čo práve potvrdil alebo zistil a kedy to zverejnil. Pri pokračovaní uveď konkrétnu zmenu pred staršou udalosťou. Pri každom staršom dátume pomenuj, čo označuje, napríklad obdobie dotknutých recenzií. Ak chýba doložená novinka, nič nepridávaj.
+
+Tlačidlo „Opýtať sa AI“ pripravuje otázku v jazyku stránky z verejného textu správy, dátumu a odkazov. Až kliknutím sa otvorí systémové zdieľanie alebo sa text skopíruje. Do otázky nepatria používateľské nastavenia ani súkromné zdroje.
+
 Čítanie priebežných správ nepridáva sledovanie ani úložisko. Text je v HTML, zdroj sa otvorí iba po kliknutí bez odovzdania referera. Ak si čitateľ zvolí režim offline, kópia titulky podlieha rovnakým pravidlám obnovy a vymazania ako zvyšok rozhrania.
 
 ### Ranné vydanie cez pripojený GitHub

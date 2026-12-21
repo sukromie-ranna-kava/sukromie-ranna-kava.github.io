@@ -56,12 +56,22 @@
 .bulletins summary:after{content:"+";text-align:center;color:var(--green)}
 .bulletins details[open] summary:after{content:"−"}
 .bulletins time{color:var(--mark);font-variant-numeric:tabular-nums}
-.bulletins summary:hover span{color:var(--green)}
+.bulletins summary:hover .bulletin-title{color:var(--green)}
 .bulletin-body{margin-left:calc(var(--timecol) + 12px);max-width:70ch;padding:0 24px 18px 0;font-size:17px;line-height:1.55}
 .bulletin-links{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;font-weight:bold}
 .bulletin-links a{color:var(--green);text-underline-offset:4px}
 @media(max-width:700px){
  .bulletins summary{grid-template-columns:minmax(0,1fr) 1em;gap:6px;padding:12px 0}
- .bulletins time{grid-column:1/-1;font-size:13px}
+ .bulletins .bulletin-date{grid-column:1/-1;font-size:13px}
  .bulletin-body{margin:0;padding:0 0 16px;font-size:16px}
 }
+
+.bulletin-date{display:flex;flex-direction:column;gap:3px}
+.bulletin-date time:last-child{font-size:13px;font-weight:400;color:var(--muted)}
+.bulletin-ask{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-top:16px}
+.bulletin-ask button{min-height:44px}
+.bulletin-ask .note{flex:1 1 200px;line-height:1.4;margin:0}
+.bulletin-ask .status:not(:empty){flex-basis:100%}
+.bulletin-ask textarea{color:inherit;background:var(--paper);padding:10px;border:1px solid var(--line)}
+@media(max-width:700px){.bulletin-date{flex-direction:row;flex-wrap:wrap;gap:3px 12px}.bulletin-date time{font-size:13px}}
+@media print{.bulletin-ask{display:none}}

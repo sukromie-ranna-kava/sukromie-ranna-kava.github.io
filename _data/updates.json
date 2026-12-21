@@ -5,12 +5,12 @@
     "day": "2026-12-21",
     "checked": "2026-12-21T12:05:00+01:00",
     "sk": {
-      "title": "Aj pri recenzii pod prezývkou mohla uniknúť e-mailová adresa zákazníka IKEA",
-      "text": "IKEA potvrdila agentúre NTB, že incident u dodávateľa Yotpo sa týka aj členov IKEA Family v Nórsku, ktorí hodnotili výrobky do 31. augusta 2024 vrátane. Spolu s krstným menom alebo prezývkou mohla byť podľa IKEA dostupná aj e-mailová adresa. Yotpo potvrdilo neoprávnený prístup k údajom už 14. decembra, no IKEA zatiaľ nevie, koľkých zákazníkov v Nórsku sa incident týka."
+      "title": "IKEA potvrdila, že incident v systéme recenzií sa týka aj Nórska",
+      "text": "Agentúra NTB 21. decembra zverejnila vyjadrenie IKEA, že varovanie pre fínskych zákazníkov platí aj v Nórsku. Členom IKEA Family, ktorí hodnotili výrobky do 31. augusta 2024 vrátane, mohli uniknúť e-mailové adresy spolu s krstnými menami alebo prezývkami. Dodávateľ systému recenzií Yotpo potvrdil neoprávnený prístup k údajom už 14. decembra, no IKEA zatiaľ nevie, koľkých ľudí v Nórsku sa incident týka."
     },
     "en": {
-      "title": "Reviewing an IKEA product under a nickname may still have exposed an email address",
-      "text": "IKEA told news agency NTB that the incident at its supplier Yotpo also affects IKEA Family members in Norway who rated products on or before 31 August 2024. IKEA said their email addresses may have been exposed alongside a first name or nickname. Yotpo confirmed unauthorised access to data on 14 December, but IKEA does not yet know how many customers in Norway were affected."
+      "title": "IKEA confirms the breach at its reviews provider also affects customers in Norway",
+      "text": "On 21 December, news agency NTB reported that IKEA had confirmed its warning to Finnish customers also applies in Norway. IKEA Family members who rated products on or before 31 August 2024 may have had their email addresses exposed along with their first names or nicknames. Yotpo, the company that handled the reviews, confirmed unauthorised access to data on 14 December, but IKEA does not yet know how many people in Norway were affected."
     },
     "sources": [
       {
