@@ -22,9 +22,9 @@ function download(e){
  const a=el('a');a.href=URL.createObjectURL(new Blob([lines.map(fold).join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}));a.download='privacy-'+e.day+'-'+id+'.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 try{
- const [seed,data]=await Promise.all([get('calendar-seed'),get('catalog')]);
+ const [seed,data]=await Promise.all([get('calendar-seed'),get('deadlines')]);
  const all=seed.slice();
- for(const x of data)for(const [date,kind,sk,english,j,how] of x.deadlines||[]){
+ for(const x of Object.values(data).flat())for(const [date,kind,sk,english,j,how] of x.deadlines||[]){
   all.push({day:date,kind,text:[sk,english],scope:x.scope||'other',src:x.src[j-1],how,checked:x.day})
  }
  const seen=new Set(),rows=all.filter(x=>{

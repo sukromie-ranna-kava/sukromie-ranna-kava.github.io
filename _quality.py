@@ -10,14 +10,15 @@ def snapshot(d):
  end=date.fromisoformat(d)
  if end.isoformat()!=d or end.weekday() in (4,5):raise ValueError('invalid close date')
  start=end-timedelta(days=2 if end.weekday()==6 else 0)
- files=[f'vydania/{d}.md',f'_edition/{d}.txt',f'en/issues/{d}.md',f'assets/karty/{d}.png',f'assets/karty/en-{d}.png','assets/catalog.json']
+ files=[f'vydania/{d}.md',f'_edition/{d}.txt',f'en/issues/{d}.md',f'assets/karty/{d}.png',f'assets/karty/en-{d}.png',f'_data/editions/{d}.json']
  hashes={}
  for name in files:
   p=root/name
   if p.is_symlink() or not p.resolve().is_relative_to(root):raise ValueError(name)
   hashes[name]=hashlib.sha256(p.read_bytes()).hexdigest()
  data=json.loads((root/files[-1]).read_text())
- stories=[x for x in data if x['day']==d]
+ stories=data['rows']
+ if any(x['day']!=d for x in stories):raise ValueError('edition mismatch')
  if not stories or any(x.get('archive') for x in stories):raise ValueError('empty or historical')
  result=dict(close=d,start=start.isoformat(),sha256=hashes,
   coverage={k:dict(status='',channels='',dates='',fallback='') for k in channels},

@@ -10,8 +10,29 @@ const key=x=>x.day+'#'+x.n;
 const get=async n=>{const r=await fetch('/assets/'+n+'.json');if(!r.ok)throw Error(n);return r.json()};
 const show=txt=>{const a=el('div','toast',txt);a.setAttribute('role','status');document.body.append(a);setTimeout(()=>a.remove(),3600)};
 if($('.privacy'))return;
-let data,labels;
-try{[data,labels]=await Promise.all([get('catalog'),get('labels')])}catch{
+let data,labels,navIndex,detail,allCountries;
+async function load(){
+ const template=$('#edition-data');
+ if(template){
+  detail=JSON.parse(template.content.textContent);
+  navIndex=await get('navigation');
+  allCountries=Object.values(navIndex).flatMap(d=>d.countries);
+  const day=detail.items[0].day;
+  const cases=new Set(detail.items.map(x=>x.case).filter(Boolean));
+  const later=Object.keys(navIndex).filter(d=>d>day).sort().reverse().flatMap(d=>navIndex[d].updates.filter(x=>cases.has(x.case)));
+  return [...later,...detail.items,...detail.context].sort((a,b)=>b.day.localeCompare(a.day)||a.n-b.n)
+ }
+ if($('.feature')||$('#radar')){
+  const index=await get('overview');
+  return Object.values(index).flatMap(part=>{
+   const extras=new Map(part.extra.map(x=>[x.n,x]));
+   return part.items.map(x=>Object.assign(x,extras.get(x.n)))
+  })
+ }
+ if($('#calendar')||$('.about')){const index=await get('navigation');allCountries=Object.values(index).flatMap(d=>d.countries);return []}
+ return get('catalog')
+}
+try{[data,labels]=await Promise.all([load(),get('labels')])}catch{
  if($('.panel'))$('.panel').textContent=T('Načítanie zlyhalo. Obnov stránku online.','Could not load data. Refresh online.');return
 }
 if($(".hub .panel")){$(".hub .panel").replaceChildren();$(".hub .panel").removeAttribute("aria-live")}
@@ -77,7 +98,7 @@ function mine(){
  form.append(box)
  }
  group('topic',T('Témy','Topics'),Object.keys(labels.topic));
- group('country',T('Krajiny a regióny','Countries and regions'),[...new Set(data.flatMap(x=>x.c))].sort((a,b)=>label('country',a).localeCompare(label('country',b))));
+ group('country',T('Krajiny a regióny','Countries and regions'),[...new Set(allCountries||data.flatMap(x=>x.c))].sort((a,b)=>label('country',a).localeCompare(label('country',b))));
  const l=el('label','tick'),c=el('input');c.type='checkbox';c.checked=!!prefs.fine;l.append(c,document.createTextNode(T('Zahrnúť aj správy o pokutách','Include fines')));form.append(l);
  const ok=el('button','',T('Použiť výber','Apply'));form.append(ok,button(T('Vymazať voľby','Clear preferences'),()=>finish({})));
  function finish(p){prefs=p;write('prefs',p);d.close();personal();if(!$('.feature'))show(T('Výber sa zobrazí na úvodnej stránke.','See your selection on the home page.'))}
@@ -128,9 +149,11 @@ function home(){
  catchup.append(label);list.after(catchup);if(prev&&latest>prev)write('seen',{enabled:true,day:latest});
  const later=el('section','followup');later.append(el('h2','',T('Čo bolo ďalej?','What happened next?')));
  const done=new Set()
- for(const x of data){if(!x.case||done.has(x.case))continue;
- const ev=data.filter(y=>y.case===x.case).flatMap(y=>y.events||[]).sort((a,b)=>a[0].localeCompare(b[0]));
- if(ev.length<2||(!data.some(y=>y!==x&&y.case===x.case)&&ev.length<3))continue;
+ const caseRows=new Map();
+ for(const x of data)if(x.case&&x.events){if(!caseRows.has(x.case))caseRows.set(x.case,[]);caseRows.get(x.case).push(x)}
+ for(const group of caseRows.values()){
+ const x=group[0],ev=group.flatMap(y=>y.events).sort((a,b)=>a[0].localeCompare(b[0]));
+ if(ev.length<2||(group.length===1&&ev.length<3))continue;
  done.add(x.case);const r=line(x);
  r.firstChild.append(el('p','',fmt(ev.at(-1)[0])+' · '+ev.at(-1)[2+L]),historyFor(x));later.append(r);
  if(done.size===3)break}
@@ -337,7 +360,7 @@ function issue(){
  brief.append(el('h1','',stories.querySelector('h1').textContent));
  const rank=items.filter(x=>x.pick).sort((a,b)=>a.pick-b.pick);
  const lead=el('div','bar');lead.append(el('strong','',T('Rýchly výber','Quick read')),el('span','muted',rank.length+' '+T('správ','stories')));brief.append(lead);
- const short=x=>x.b[L].replace(/[*]/g,'').split(/(?<=[!?])\s+|(?<!\d)\.\s+(?=[A-ZÀ-Ž])/u)[0].replace(/([^.!?])$/,'$1.');
+ const short=x=>(x.quick?.[L]||x.b?.[L]||x.h[L]).replace(/[*]/g,'').split(/(?<=[!?])\s+|(?<!\d)\.\s+(?=[A-ZÀ-Ž])/u)[0].replace(/([^.!?])$/,'$1.');
  for(const x of rank){
  const r=line(x,'',true),ev=(x.events||[]).map(v=>v[0]).sort().pop();
  r.querySelector('.eyebrow').textContent=[ev?fmt(ev):'',scope(x),region(x),x.k===2?reading(x):'',fine(x),fine(x)?x.status?.[L]:''].filter(Boolean).join(' · ');
@@ -370,7 +393,7 @@ function issue(){
  menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;trigger.focus()}};
  const d=el('div','deeper');
  const links=el('div','bar');x.src.forEach((v,k)=>links.append(link((k+1)+' · '+new URL(v).hostname.replace(/^www\./,''),v)));d.append(links);
- const related=data.filter(y=>!y.archive&&y!==x&&(!x.case||x.case!==y.case)&&y.t.some(t=>x.t.includes(t))).sort((a,b)=>b.r-a.r).slice(0,2);
+ const related=(detail?.related?.[x.n]||[]).map(id=>data.find(y=>key(y)===id)).filter(y=>y&&y.day<x.day);
  if(related.length){d.append(el('strong','',T('Podobné témy','Related reading')));for(const y of related)d.append(link(y.h[L],url(y)))}
  if(x.case){const next=data.find(y=>y.case===x.case&&y.day>x.day);if(next)copy.append(link(T('Pokračovanie · ','Update · ')+fmt(next.day)+' · '+next.h[L],url(next),'newer'));if(x.events?.length>1||data.some(y=>y!==x&&y.case===x.case))copy.append(historyFor(x))}comparison(copy,x);copy.append(d)
  });
@@ -384,7 +407,7 @@ function issue(){
  stories.classList.toggle('lungo',i===2);
  caption.textContent=[T('Rýchly prehľad','Quick summaries'),T('Celé vydanie','Full issue'),T('Celé vydanie so zdrojmi a súvisiacimi správami','Full issue with sources and related stories')][i]
  }
- const days=[...new Set(data.map(x=>x.day))].sort(),ix=days.indexOf(date);
+ const days=(navIndex?Object.keys(navIndex):[...new Set(data.map(x=>x.day))]).sort(),ix=days.indexOf(date);
  const nav=el('nav','issuesNav');nav.setAttribute('aria-label',T('Ďalšie vydania','Browse issues'));
  for(const step of [-1,1])if(days[ix+step]){
  const a=link(step<0?T('← Predchádzajúce vydanie','← Previous issue'):T('Ďalšie vydanie →','Next issue →'),T('/vydania/','/en/issues/')+days[ix+step]+'/');

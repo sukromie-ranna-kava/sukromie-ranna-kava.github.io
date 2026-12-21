@@ -47,6 +47,7 @@ if __name__=='__main__':
  card('assets/english.png','Tomáš Mičo','Morning Privacy')
  topics=json.loads(Path('assets/labels.json').read_text())
  labels_en=json.loads(Path('_data/source_labels.json').read_text())
+ from _archive import build
  cat=[]
  for f in sorted(Path('vydania').glob('*.md'),reverse=True):
   day=f.stem;modern=day>=FORMAT2_FROM;dt=date.fromisoformat(day)
@@ -114,8 +115,8 @@ if __name__=='__main__':
    from datetime import datetime
    assert datetime.fromisoformat(str(info['published_at']).replace('Z','+00:00')).tzinfo, 'published_at requires timezone'
   page('en/issues/'+day+'.md',dict(layout='english',english_issue=True,issue_date=day,edition=ed,title=title+' | Morning Privacy',questions=questions,description=perex,permalink=u,image='/assets/karty/en-'+day+'.png',other=info['permalink'],**({'published_at':info['published_at']} if info.get('published_at') else {})),'\n\n'.join(['# '+title,intro]+out)+'\n')
-  card('assets/karty/'+day+'.png',info['edition'].replace('Vydanie za ',''),sk)
-  card('assets/karty/en-'+day+'.png',ed,en)
+  if not Path('assets/karty/'+day+'.png').exists() or day==cat[0]['day']:card('assets/karty/'+day+'.png',info['edition'].replace('Vydanie za ',''),sk)
+  if not Path('assets/karty/en-'+day+'.png').exists() or day==cat[0]['day']:card('assets/karty/en-'+day+'.png',ed,en)
  assert len({x['week'] for x in cat if x.get('quiz')})==sum('quiz' in x for x in cat), 'Multiple cases for a single week'
  byid={x['day']+'#'+str(x['n']):x for x in cat}
  for x in cat:
@@ -136,5 +137,5 @@ if __name__=='__main__':
     assert y['week']==x['week'] and not y.get('archive') and min(len(skwhy),len(enwhy))>20
   if x['day']>='2026-12-21' and x['k'] in (0,1):assert x.get('case') and x.get('events'), 'Document incident/decision'
   assert not any(tok in str(x) for tok in ('{{','{%','<script','libfile_','chatgpt.com/c/'))
- write('assets/catalog.json',json.dumps(cat,ensure_ascii=False,separators=(',',':')))
+ build(cat)
  print(len(cat),'stories')

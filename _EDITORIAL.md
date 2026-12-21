@@ -97,3 +97,11 @@ Pri scope=home musí byť medzi krajinami SK alebo CZ. Pri scope=eu uveď EU a s
 V rubrike Pravidlá a usmernenia vyber doc podľa podkladu (legislation, proposal, guidance, consultation, opinion, report, procedure). Pri nejednoznačnosti vynechaj. Zverejnenú výšku pokuty uvádzaj spolu s aktuálnym stavom vrátane zrušenia alebo zníženia. Pri zrušení neuvádzaj pôvodnú sumu ako uloženú pokutu vo facts.amount.
 
 Kalendár na titulke aj predvolený výber v SK a EN sú určené pre podstatné dátumy s dosahom naprieč EÚ. Termíny jednotlivých štátov a zasadnutia ostávajú vo filtroch. Nevypĺňaj prázdny kalendár lokálnymi správami. Pri každom termíne rozlíš účinnosť (effect) a začiatok uplatňovania (application). Pri postupnom uplatňovaní vysvetli, koho sa dátum týka. Pri neistote nedávaj dátum do deadlines.
+
+## Archív a vydanie od 21. decembra 2026
+
+Každá uzávierka D má vlastný verejný index _data/editions/D.json. Je to šiesty súbor namiesto prepisovania assets/catalog.json. Ďalších päť ciest ostáva bez zmeny. assets/catalog.json a menšie prehľady sú šablóny GitHub Pages. Nikdy do nich nepíš denné dáta. Vydanie vzniká v čistom pracovnom strome s aktuálnym main. Pri redakčnej oprave ešte nezverejneného návrhu pred zostavením odstráň iba jeho odvodený JSON mimo hlavnej vetvy po overení, že na main dané vydanie nejestvuje. Historické súbory nikdy neupravuj.
+
+Pred výberom spusti python3 _archive.py --find "identifikátor prípadu alebo URL alebo kľúčové slová". Vráti najviac šesť tipov, pri presnej zhode ID alebo odkazu najskôr túto zhodu. Porovnaj relevantné originály a jednotlivé prípady. Neprenášaj kompletný archív do konverzácie. Vyhľadanie tipov nenahrádza kontrolu aktuálnosti. Pokračovanie je spoločné case, vecné porovnanie je compare. Podobné témy sa počítajú lokálne pri zostavení podľa starších správ. Pri nedostatočnej zhode nič nevkladaj ručne.
+
+Po python3 _build.py spusti python3 _regression.py. Zlyhanie blokuje prípravu. Ďalej použi _quality.py a _publish.py. Výsledok over podľa príslušného indexu, počtu správ a verejného /assets/catalog.json po dokončení Pages. Pri kontrole počtu všetkých správ sčítaj dĺžky rows v _data/editions/*.json. Každý nový index ulož aj do verejného ZIP na príslušnú cestu. Bez súkromných súborov.

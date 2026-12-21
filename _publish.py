@@ -30,7 +30,7 @@ private_checks=load_private_checks()
 d=sys.argv[1]
 require(datetime.date.fromisoformat(d).isoformat()==d,'Invalid date')
 target='sukromie-ranna-kava/sukromie-ranna-kava.github.io'
-paths=[f'vydania/{d}.md',f'_edition/{d}.txt',f'en/issues/{d}.md',f'assets/karty/{d}.png',f'assets/karty/en-{d}.png','assets/catalog.json']
+paths=[f'vydania/{d}.md',f'_edition/{d}.txt',f'en/issues/{d}.md',f'assets/karty/{d}.png',f'assets/karty/en-{d}.png',f'_data/editions/{d}.json']
 if prepare:
  # The connector supplies the current main SHA and its recursive Git tree.
  # Never use this mode to push. Only return validated public blob identities.
@@ -40,16 +40,16 @@ if prepare:
  tree=snapshot['tree']
  require(tree['truncated'] is False and tree['url']=='https://api.github.com/repos/'+target+'/git/trees/'+tree['sha'],'Incomplete tree')
  blobs={x['path']:x['sha'] for x in tree['tree'] if x['type']=='blob'}
- require(not set(paths[:5]).intersection(blobs) and paths[-1] in blobs,'Existing issue or missing catalogue')
- require(all(f in blobs for f in ('_build.py','_quality.py','_publish.py','_format2.py','_data/source_policy.json')),'Missing checks')
+ require(not set(paths).intersection(blobs) and "assets/catalog.json" in blobs,'Existing issue or missing catalogue')
+ require(all(f in blobs for f in ('_build.py','_quality.py','_publish.py','_format2.py','_archive.py','_regression.py','_data/source_policy.json')),'Missing checks')
  def blob(f):
   p=Path(f)
   require(p.is_file() and p.absolute()==p.resolve() and p.resolve().is_relative_to(Path.cwd()),'Unsafe path')
   return git('hash-object','--no-filters','--',f)
- for folder in ('vydania','_edition'):
-  require({p.as_posix() for p in Path(folder).iterdir()}==({k for k in blobs if k.startswith(folder+'/')}|set(k for k in paths[:2] if k.startswith(folder+'/'))),'Wrong input set')
+ for folder in ('vydania','_edition','_data/editions'):
+  require({p.as_posix() for p in Path(folder).iterdir()}==({k for k in blobs if k.startswith(folder+'/')}|set(k for k in paths if k.startswith(folder+'/'))),'Wrong input set')
  for f in blobs:
-  if f in ('_build.py','_quality.py','_publish.py','_format2.py','_data/source_policy.json','assets/labels.json','_data/source_labels.json') or f.startswith(('vydania/','_edition/','assets/fonts/')):
+  if f in ('_build.py','_quality.py','_publish.py','_format2.py','_archive.py','_regression.py','_data/source_policy.json','assets/labels.json','_data/source_labels.json') or f.startswith(('vydania/','_edition/','assets/fonts/','_data/editions/')):
    require(blob(f)==blobs[f],'Input differs from main: '+f)
 else:
  for options in [('remote.origin.url',),('remote.origin.pushurl',)]:
@@ -59,8 +59,11 @@ else:
  require(git('branch','--show-current')=='main' and not git('diff','--cached','--name-only'),'Use a clean main checkout')
  base=git('rev-parse','HEAD')
  require(git('ls-remote','origin','refs/heads/main').split()[0]==base,'Use an up-to-date main checkout without unpublished commits')
- require(not git('ls-files','--',*paths[:5]),'Edition already tracked. No overwrite.')
- require(set(git('diff','--name-only').splitlines()) <= {'assets/catalog.json'},'Checkout has modified tracked files')
+ require(not git('ls-files','--',*paths),'Edition already tracked. No overwrite.')
+ require(not git('diff','--name-only'),'Checkout has modified tracked files')
+old={p:git('hash-object','--no-filters','--',p.as_posix()) for p in Path('_data/editions').glob('*.json') if p.as_posix()!=paths[-1]}
+require(set(old)=={Path('_data/editions')/(p.stem+'.json') for p in Path('vydania').glob('*.md') if p.stem!=d},'Incomplete catalogue')
+require(all(p.stem<d for p in old),'Only a new closing date is allowed')
 for path in paths[:2]:
  p=Path(path);require(p.is_file() and not p.is_symlink(),'Missing public input')
  text=p.read_text()
@@ -69,7 +72,9 @@ for path in paths[:2]:
 f=yaml.safe_load(Path(paths[0]).read_text().split('---\n',2)[1])
 require(set(f)<=set('layout issue issue_date edition title description permalink questions published_at'.split()) and f['layout']=='default','Unexpected metadata')
 sp.run([sys.executable,'_build.py'],check=True)
+sp.run([sys.executable,'_regression.py'],check=True)
 review()
+require(all(git('hash-object','--no-filters','--',p.as_posix())==h for p,h in old.items()),'Old edition index changed')
 for path in paths:
  p=Path(path)
  require(p.is_file() and not p.is_symlink() and p.resolve()==p.absolute(),'Unexpected file or link')
@@ -78,7 +83,7 @@ for path in paths:
   require(not re.search(r'(?i)chatgpt\.com/(?:c/|space|library)|sandbox:|libfile_|mail\.google\.com|automations\.peek',p.read_text()),'Private reference in public output')
 if prepare:
  public={f:blob(f) for f in paths}
- require(public[paths[-1]]!=blobs[paths[-1]],'Unchanged catalogue')
+ require(paths[-1] not in blobs,'Existing index')
  review()
  require(all(blob(f)==sha for f,sha in public.items()),'Files changed')
  print(json.dumps(dict(prepared=True,published=False,parent=base,tree=tree['sha'],blobs=public)))
