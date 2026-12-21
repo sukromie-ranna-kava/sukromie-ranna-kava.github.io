@@ -42,7 +42,7 @@ def validate(x,sk):
    verify(x.get('fine') is True and type(f['amount']) in (int,float) and 0<f['amount']<1e16 and re.fullmatch('[A-Z]{3}',f['currency']),'Fine')
   else:verify(not f['currency'],'Missing amount')
  for day,typ,a,b,j,how in x.get('deadlines',[]):
-  verify(date.fromisoformat(day).isoformat()==day and typ in ['effect','deadline','consultation','judgment','opinion','meeting'] and bilingual([a,b]) and type(j)==int and 1<=j<=len(x['src']) and how in ['stated','computed'],'Invalid deadline')
+  verify(date.fromisoformat(day).isoformat()==day and typ in ['effect','application','deadline','consultation','judgment','opinion','meeting'] and bilingual([a,b]) and type(j)==int and 1<=j<=len(x['src']) and how in ['stated','computed'],'Invalid deadline')
 def aggregate(u):
  h=urlparse(u).hostname.lower().rstrip('.')
  return any(h==s or h.endswith('.'+s) for s in policy['aggregators'])

@@ -12,6 +12,30 @@
     "checked": "2026-12-21"
   },
   {
+    "day": "2027-01-12",
+    "kind": "application",
+    "scope": "eu",
+    "text": [
+      "Akt o údajoch · Pri zmene poskytovateľa cloudu už poskytovateľ nesmie účtovať poplatky za úkony potrebné na prechod vrátane prenosu dát von zo služby. Pri revízii zmluvy odlíšte tieto poplatky od ceny bežnej služby.",
+      "Data Act · Cloud providers may no longer charge customers for operations needed to switch providers, including data egress during the switch. When reviewing a contract, distinguish switching charges from ordinary service fees."
+    ],
+    "src": "https://digital-strategy.ec.europa.eu/en/factpages/data-act-explained",
+    "how": "stated",
+    "checked": "2026-12-21"
+  },
+  {
+    "day": "2027-01-21",
+    "kind": "meeting",
+    "scope": "eu",
+    "text": [
+      "Európsky výbor pre ochranu údajov · 127. plenárne zasadnutie. Program a prijaté dokumenty nájdete po zverejnení v prehľade zasadnutí.",
+      "European Data Protection Board · Plenary meeting no. 127. Check the meeting listing for the agenda and adopted documents once published."
+    ],
+    "src": "https://www.edpb.europa.eu/meetings_en?year=2027",
+    "how": "stated",
+    "checked": "2026-12-21"
+  },
+  {
     "day": "2027-01-27",
     "kind": "consultation",
     "scope": "other",
@@ -20,6 +44,43 @@
       "UK · Ofcom closes its consultation on draft guidance on the proposed minimum age of 16 for accounts on certain social media services."
     ],
     "src": "https://www.ofcom.org.uk/online-safety/protecting-children/consultation-guidance-for-social-media-services-on-new-duties-to-raise-the-user-age-to-16",
+    "how": "stated",
+    "checked": "2026-12-21"
+  },
+  {
+    "day": "2027-02-17",
+    "kind": "meeting",
+    "scope": "eu",
+    "text": [
+      "Európsky výbor pre ochranu údajov · 128. plenárne zasadnutie. Program a prijaté dokumenty nájdete po zverejnení v prehľade zasadnutí.",
+      "European Data Protection Board · Plenary meeting no. 128. Check the meeting listing for the agenda and adopted documents once published."
+    ],
+    "src": "https://www.edpb.europa.eu/meetings_en?year=2027",
+    "how": "stated",
+    "checked": "2026-12-21",
+    "end": "2027-02-18"
+  },
+  {
+    "day": "2027-03-16",
+    "kind": "meeting",
+    "scope": "eu",
+    "text": [
+      "Európsky výbor pre ochranu údajov · 129. plenárne zasadnutie. Program a prijaté dokumenty nájdete po zverejnení v prehľade zasadnutí.",
+      "European Data Protection Board · Plenary meeting no. 129. Check the meeting listing for the agenda and adopted documents once published."
+    ],
+    "src": "https://www.edpb.europa.eu/meetings_en?year=2027",
+    "how": "stated",
+    "checked": "2026-12-21"
+  },
+  {
+    "day": "2027-03-26",
+    "kind": "application",
+    "scope": "eu",
+    "text": [
+      "Európsky priestor pre zdravotné údaje · Nariadenie (EÚ) 2025/327 sa začína uplatňovať postupne. Podľa čl. 105 sa väčšina pravidiel o sekundárnom využívaní zdravotných údajov začne uplatňovať až v roku 2029.",
+      "European Health Data Space · Regulation (EU) 2025/327 starts to apply in stages. Under Article 105, most rules on the secondary use of health data will apply from 2029."
+    ],
+    "src": "https://eur-lex.europa.eu/eli/reg/2025/327/oj/slk",
     "how": "stated",
     "checked": "2026-12-21"
   },
@@ -60,12 +121,62 @@
     "checked": "2026-12-21"
   },
   {
+    "day": "2027-04-02",
+    "kind": "application",
+    "scope": "eu",
+    "text": [
+      "Cezhraničné prípady GDPR · Začína sa uplatňovať nariadenie (EÚ) 2025/2518. Pri vyšetrovaní na základe sťažnosti sa kapitoly III a IV použijú, ak bola sťažnosť podaná po 2. apríli 2027. Pri vyšetrovaní z vlastného podnetu rozhoduje, či sa začalo po tomto dátume (čl. 36 a 37).",
+      "Cross-border GDPR cases · Regulation (EU) 2025/2518 starts to apply. Chapters III and IV apply to investigations triggered by complaints lodged after 2 April 2027. For investigations initiated by an authority, the question is whether it opened the investigation after that date (Articles 36 and 37)."
+    ],
+    "src": "https://eur-lex.europa.eu/eli/reg/2025/2518/oj/eng/pdf#page=27",
+    "how": "stated",
+    "checked": "2026-12-21"
+  },
+  {
+    "day": "2027-04-13",
+    "kind": "meeting",
+    "scope": "eu",
+    "text": [
+      "Európsky výbor pre ochranu údajov · 130. plenárne zasadnutie. Program a prijaté dokumenty nájdete po zverejnení v prehľade zasadnutí.",
+      "European Data Protection Board · Plenary meeting no. 130. Check the meeting listing for the agenda and adopted documents once published."
+    ],
+    "src": "https://www.edpb.europa.eu/meetings_en?year=2027",
+    "how": "stated",
+    "checked": "2026-12-21",
+    "end": "2027-04-14"
+  },
+  {
+    "day": "2027-05-13",
+    "kind": "meeting",
+    "scope": "eu",
+    "text": [
+      "Európsky výbor pre ochranu údajov · 131. plenárne zasadnutie. Program a prijaté dokumenty nájdete po zverejnení v prehľade zasadnutí.",
+      "European Data Protection Board · Plenary meeting no. 131. Check the meeting listing for the agenda and adopted documents once published."
+    ],
+    "src": "https://www.edpb.europa.eu/meetings_en?year=2027",
+    "how": "stated",
+    "checked": "2026-12-21"
+  },
+  {
+    "day": "2027-06-09",
+    "kind": "meeting",
+    "scope": "eu",
+    "text": [
+      "Európsky výbor pre ochranu údajov · 132. plenárne zasadnutie. Program a prijaté dokumenty nájdete po zverejnení v prehľade zasadnutí.",
+      "European Data Protection Board · Plenary meeting no. 132. Check the meeting listing for the agenda and adopted documents once published."
+    ],
+    "src": "https://www.edpb.europa.eu/meetings_en?year=2027",
+    "how": "stated",
+    "checked": "2026-12-21",
+    "end": "2027-06-10"
+  },
+  {
     "day": "2027-07-01",
     "kind": "effect",
     "scope": "home",
     "text": [
-      "Slovensko · Nadobúdajú účinnosť § 45 až 48 zákona č. 339/2026 Z. z. o ochrane osobných údajov.",
-      "Slovakia · Sections 45–48 of Data Protection Act No 339/2026 take effect."
+      "Slovensko · Začnú platiť § 45 až 48 zákona č. 339/2026 Z. z. o certifikácii. Zmeny týkajúce sa rozhodnutia o vydaní alebo obnove certifikátu musí certifikovaná osoba počas jeho platnosti písomne oznámiť úradu do 15 dní od vzniku zmeny.",
+      "Slovakia · Sections 45–48 of Act No 339/2026 on certification take effect. While a certificate is valid, its holder must notify the authority in writing within 15 days of any change affecting the decision to issue or renew it."
     ],
     "src": "https://static.slov-lex.sk/static/SK/ZZ/2026/339/vyhlasene_znenie.html",
     "how": "stated",
