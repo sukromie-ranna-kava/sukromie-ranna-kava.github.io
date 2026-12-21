@@ -57,7 +57,7 @@ if __name__=='__main__':
   for line in rows:
    if line.startswith('@'):
     meta=json.loads(line[1:]);n=meta.pop('n')
-    assert n not in extra and set(meta)<=set('quiz case events articles sector fine q intro pick compare note archive quick weekly'.split())| (set('act local scope stage facts status deadlines type'.split()) if modern else set())
+    assert n not in extra and set(meta)<=set('quiz case events articles sector fine q intro pick compare note archive quick weekly'.split())| (set('act local scope stage facts status deadlines type doc'.split()) if modern else set())
     extra[n]=meta
   rows=[r for r in rows if not r.startswith('@')]
   assert all(0<n<len(rows) for n in extra)

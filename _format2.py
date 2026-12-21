@@ -18,6 +18,7 @@ def validate(x,sk):
  scope=x.get('scope')
  if scope=='home':verify(set(x['c']) & {'SK','CZ'},'Scope does not match countries')
  if scope=='eu':verify('EU' in x['c'],'Scope does not match countries')
+ if 'doc' in x:verify(k==2 and x['doc'] in ('legislation','proposal','guidance','consultation','opinion','report','procedure'),'Invalid document type')
  if short:
   verify(x.get('type') in ['decision','breach','reading'] and 'act' not in x,'Brief type or action')
   verify(all(0<len(s.strip())<=280 for s in (re.sub(r'\[[^]]*\]\([^)]+\)','',sk),x['b'][1])),'Brief length')

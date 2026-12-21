@@ -45,15 +45,20 @@ function save(x){
   if(!list.length){name.focus();return}
   marks[key(x)]=[...new Set(list)];done()}
 }
-function bookmark(x){
- const b=button('',()=>save(x),'outline mark');b.dataset.id=key(x);b.title=x.h[L];setMark(b);return b
+function bookmark(x,compact=false){
+ const b=button('',()=>save(x),'outline mark');b.dataset.id=key(x);b.title=x.h[L];if(compact){b.classList.add('star');b.title=T('Uložiť správu · ','Save story · ')+x.h[L];b.setAttribute('aria-label',b.title)}setMark(b);return b
 }
-function setMark(b){const active=Object.hasOwn(marks,b.dataset.id);b.textContent=active?T('★ Uložené','★ Saved'):T('☆ Uložiť','☆ Save');b.setAttribute('aria-pressed',String(active))}
+function setMark(b){const active=Object.hasOwn(marks,b.dataset.id);b.textContent=b.classList.contains('star')?(active?'★':'☆'):active?T('★ Uložené','★ Saved'):T('☆ Uložiť','☆ Save');b.setAttribute('aria-pressed',String(active))}
 function refresh(){document.querySelectorAll('button.mark').forEach(setMark)}
-function line(x,extra=''){
+const docs={legislation:['Právny predpis','Legislation'],proposal:['Návrh','Proposal'],guidance:['Usmernenie','Guidance'],consultation:['Konzultácia','Consultation'],opinion:['Stanovisko','Opinion'],report:['Správa','Report'],procedure:['Procesný krok','Procedural step']};
+const reading=x=>x.k===2&&x.day>='2026-12-21'?(docs[x.doc]?.[L]||T('Pravidlá a usmernenia','Rules and guidance')):T('Čítanie','Reading');
+const region=x=>x.c.filter(c=>c!=='EU'||x.scope!=='eu').map(c=>label('country',c)).join(', ');
+const amount=f=>f?.amount?new Intl.NumberFormat(L?'en-GB':'sk-SK',{style:'currency',currency:f.currency,minimumFractionDigits:0,maximumFractionDigits:6}).format(f.amount):'';
+const fine=x=>x.facts?.amount?T('Pokuta ','Fine ')+amount(x.facts):'';
+function line(x,extra='',compact=false){
  const item=el('div','rowStory'),a=link(x.h[L],url(x));const side=el('div');
  side.append(el('div','eyebrow',fmt(x.day)+'  ·  '+(extra||x.c.map(c=>label('country',c)).join(', '))),a);
- item.append(side,bookmark(x));return item
+ item.append(side,bookmark(x,compact));return item
 }
 const sectors={public:['Verejná správa','Public sector'],education:['Školstvo','Education'],tech:['Technológie','Technology'],energy:['Energie a voda','Utilities'],gaming:['Hazard','Gambling'],media:['Médiá a sociálne siete','Media and social networks'],industry:['Priemysel','Industry'],chat:['Komunikácia','Communications'],housing:['Nehnuteľnosti','Real estate'],health:['Zdravotníctvo','Health'],finance:['Financie','Finance'],travel:['Cestovanie','Travel'],shopping:['Obchod','Retail'],work:['Pracovisko','Workplace']};
 function score(x){
@@ -334,8 +339,8 @@ function issue(){
  const lead=el('div','bar');lead.append(el('strong','',T('Rýchly výber','Quick read')),el('span','muted',rank.length+' '+T('správ','stories')));brief.append(lead);
  const short=x=>x.b[L].replace(/[*]/g,'').split(/(?<=[!?])\s+|(?<!\d)\.\s+(?=[A-ZÀ-Ž])/u)[0].replace(/([^.!?])$/,'$1.');
  for(const x of rank){
- const r=line(x),ev=(x.events||[]).map(v=>v[0]).sort().pop();
- r.querySelector('.eyebrow').textContent=[ev?fmt(ev):'',scope(x),x.c.map(k=>label('country',k)).join(', ')].filter(Boolean).join(' · ');
+ const r=line(x,'',true),ev=(x.events||[]).map(v=>v[0]).sort().pop();
+ r.querySelector('.eyebrow').textContent=[ev?fmt(ev):'',scope(x),region(x),x.k===2?reading(x):'',fine(x),fine(x)?x.status?.[L]:''].filter(Boolean).join(' · ');
  r.firstChild.append(el('p','',x.quick?.[L]||short(x)));r.querySelector('a').onclick=e=>{if(!e.ctrlKey&&!e.metaKey)setMode(1)};brief.append(r)
  }
  const readings=[];
@@ -344,11 +349,11 @@ function issue(){
  if(x.type||x.stage||x.status||x.facts||x.scope||x.act||x.local){
  const head=a.querySelector('h3');
  const stages={suspected:['Podozrenie','Suspected'],access:['Potvrdený prístup','Access confirmed'],exfiltration:['Odcudzenie dát','Data theft'],published:['Zverejnené dáta','Data disclosed publicly'],availability:['Nedostupnosť','Loss of availability'],integrity:['Zmena údajov','Integrity affected']};
- const meta=[scope(x),...x.c.filter(c=>c!=='EU'||!scope(x)).map(c=>label('country',c)),x.o==='-'?'':x.o,[T('Incident','Incident'),T('Rozhodnutie','Decision'),T('Čítanie','Reading'),T('Na záver','Closing story')][kind(x)],stages[x.stage]?.[L],x.status?.[L]].filter(Boolean).join(' · ');
+ const meta=[scope(x),region(x),x.o==='-'?'':x.o,[T('Incident','Incident'),T('Rozhodnutie','Decision'),reading(x),T('Na záver','Closing story')][kind(x)],stages[x.stage]?.[L],fine(x),x.status?.[L]].filter(Boolean).join(' · ');
  const box=el('div','storyHeading');head.before(box);box.append(el('div','eyebrow',meta),head);
  if(x.facts){
  const f=x.facts,card=el('details','facts'),fin={yes:T('Právoplatné','Final'),no:T('Neprávoplatné','Not final'),unknown:T('Právoplatnosť neoverená','Finality unverified')};
- card.append(el('summary','',T('Údaje o rozhodnutí','Decision details')),el('p','',[f.ref,f.decided?fmt(f.decided):'',fin[f.final],f.amount?new Intl.NumberFormat(L?'en-GB':'sk-SK',{style:'currency',currency:f.currency}).format(f.amount):''].filter(Boolean).join(' · ')),el('p','',f.outcome[L]));box.append(card)
+ card.append(el('summary','',T('Údaje o rozhodnutí','Decision details')),el('p','',[f.ref,f.decided?fmt(f.decided):'',fin[f.final],amount(f)].filter(Boolean).join(' · ')),el('p','',f.outcome[L]));box.append(card)
  }
  const end=copy.querySelector('.actions'),last=end.previousElementSibling;
  const target=last?.querySelector('a')&&[...last.childNodes].every(v=>v.nodeName==='A'||!v.textContent.replace(/[ ·,|\s]/g,''))?last:end;

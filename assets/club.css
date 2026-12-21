@@ -75,3 +75,11 @@
 .dateRow button{margin:6px 12px}.dateRow small{color:var(--muted);display:block}
 .dates .bar{margin-bottom:18px}.dates select{max-width:100%}
 .upcoming .dateRow{font-size:16px;padding:12px 0}
+
+.espresso .rowStory{position:relative;display:block;padding-block:12px}
+.espresso .rowStory a{display:block;min-height:44px;padding-right:50px}
+.espresso .rowStory .eyebrow{padding-right:48px;line-height:1.35}
+.espresso .rowStory p{margin:4px 0 0}
+.espresso .star{position:absolute;right:0;top:10px;font-size:25px;padding:0;width:44px;height:44px;line-height:1}
+.espresso .star:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:700px){.espresso .rowStory{padding-block:10px}.espresso .rowStory a{font-size:18px;line-height:1.25}.espresso .rowStory p{line-height:1.4}}

@@ -47,7 +47,7 @@
    $('results').replaceChildren();
    list.slice(0,limit).forEach((x,i)=>{
     const a=make('a','');a.className='hit';a.href=(en?'/en/issues/':'/vydania/')+x.day+'/#story-'+x.n;
-    const meta=[x.archive?(en?"Archive note":"Archívna poznámka"):"",day(x.day),x.facts?.amount?x.facts.amount+' '+x.facts.currency:'',...x.c.map(v=>label('country',v)),x.o==='-'?'':x.o,...x.t.map(v=>label('topic',v))].filter(Boolean);
+    const meta=[x.archive?(en?"Archive note":"Archívna poznámka"):"",day(x.day),x.facts?.amount?tr('Pokuta ','Fine ')+new Intl.NumberFormat(en?'en-GB':'sk-SK',{style:'currency',currency:x.facts.currency,minimumFractionDigits:0,maximumFractionDigits:6}).format(x.facts.amount):'',x.facts?.amount?x.status?.[en]:'',...x.c.map(v=>label('country',v)),x.o==='-'?'':x.o,...x.t.map(v=>label('topic',v))].filter(Boolean);
     const box=make('div','');box.append(make('h3',x.h[en]));
     let s=selected?selected[i][en+1]:x.b[en],start=0;
     if(!weekly){const idx=fold(s).indexOf(fold($('q').value.trim().split(/\s+/)[0]));if(idx>130)start=Math.max(0,s.lastIndexOf(' ',idx-45))}
