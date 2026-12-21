@@ -1,0 +1,110 @@
+[
+  {
+    "day": "2027-01-01",
+    "kind": "effect",
+    "scope": "home",
+    "text": [
+      "Slovensko · Zákon č. 339/2026 Z. z. o ochrane osobných údajov nadobúda účinnosť s výnimkou § 34 a § 45 až 48. Pozri aj prechodné ustanovenia v § 55.",
+      "Slovakia · Data Protection Act No 339/2026 takes effect, except for section 34 and sections 45–48. See section 55 for the transitional rules."
+    ],
+    "src": "https://static.slov-lex.sk/static/SK/ZZ/2026/339/vyhlasene_znenie.html",
+    "how": "stated",
+    "checked": "2026-12-21"
+  },
+  {
+    "day": "2027-01-27",
+    "kind": "consultation",
+    "scope": "other",
+    "text": [
+      "Spojené kráľovstvo · Ofcom uzatvára konzultáciu k návrhu usmernenia o vekovej hranici 16 rokov pre účty na vybraných sociálnych sieťach.",
+      "UK · Ofcom closes its consultation on draft guidance on the proposed minimum age of 16 for accounts on certain social media services."
+    ],
+    "src": "https://www.ofcom.org.uk/online-safety/protecting-children/consultation-guidance-for-social-media-services-on-new-duties-to-raise-the-user-age-to-16",
+    "how": "stated",
+    "checked": "2026-12-21"
+  },
+  {
+    "day": "2027-03-31",
+    "kind": "reminder",
+    "scope": "home",
+    "text": [
+      "Slovensko · Pripomienka k oznámeniu zodpovednej osoby. Pre povinné subjekty určuje § 55 ods. 6 lehotu troch mesiacov od účinnosti zákona 1. januára 2027. Pripomienku sme nastavili na posledný deň marca, deň pred uplynutím troch kalendárnych mesiacov.",
+      "Slovakia · Reminder to notify the authority of the designated DPO. For organisations subject to this duty, section 55(6) allows three months from 1 January 2027. We set the reminder for the last day of March, one day before the three-month anniversary."
+    ],
+    "src": "https://static.slov-lex.sk/static/SK/ZZ/2026/339/vyhlasene_znenie.html",
+    "how": "computed",
+    "checked": "2026-12-21"
+  },
+  {
+    "day": "2027-04-02",
+    "kind": "effect",
+    "scope": "home",
+    "text": [
+      "Slovensko · Začína sa uplatňovať § 34 zákona č. 339/2026 Z. z. o konaní pri cezhraničnom spracúvaní údajov.",
+      "Slovakia · Section 34 of Act No 339/2026 takes effect. It covers proceedings involving cross-border data processing."
+    ],
+    "src": "https://static.slov-lex.sk/static/SK/ZZ/2026/339/vyhlasene_znenie.html",
+    "how": "stated",
+    "checked": "2026-12-21"
+  },
+  {
+    "day": "2027-04-02",
+    "kind": "consultation",
+    "scope": "other",
+    "text": [
+      "Švajčiarsko · Končí sa konzultácia k návrhu zmien v ochrane údajov pri uplatňovaní schengenských pravidiel.",
+      "Switzerland · The consultation on proposed changes to data protection law to implement the Schengen rules closes."
+    ],
+    "src": "https://www.bj.admin.ch/de/newnsb/8FPsG5rqN371",
+    "how": "stated",
+    "checked": "2026-12-21"
+  },
+  {
+    "day": "2027-07-01",
+    "kind": "effect",
+    "scope": "home",
+    "text": [
+      "Slovensko · Nadobúdajú účinnosť § 45 až 48 zákona č. 339/2026 Z. z. o ochrane osobných údajov.",
+      "Slovakia · Sections 45–48 of Data Protection Act No 339/2026 take effect."
+    ],
+    "src": "https://static.slov-lex.sk/static/SK/ZZ/2026/339/vyhlasene_znenie.html",
+    "how": "stated",
+    "checked": "2026-12-21"
+  },
+  {
+    "day": "2027-12-02",
+    "kind": "milestone",
+    "scope": "eu",
+    "text": [
+      "Akt o umelej inteligencii · Komisia uvádza tento dátum pre pravidlá pre vybrané vysokorizikové systémy z prílohy III, napríklad pri nábore zamestnancov.",
+      "AI Act · The Commission lists this date for rules on certain high-risk systems under Annex III, including those used in recruitment."
+    ],
+    "src": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
+    "how": "stated",
+    "checked": "2026-12-21"
+  },
+  {
+    "day": "2028-08-02",
+    "kind": "milestone",
+    "scope": "eu",
+    "text": [
+      "Akt o umelej inteligencii · Komisia uvádza tento dátum pre vysokorizikové systémy zabudované do regulovaných výrobkov, napríklad hračiek.",
+      "AI Act · The Commission lists this date for high-risk systems embedded in regulated products such as toys."
+    ],
+    "src": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
+    "how": "stated",
+    "checked": "2026-12-21"
+  },
+  {
+    "day": "",
+    "kind": "effect",
+    "scope": "eu",
+    "text": [
+      "Omnibus IV · Zmena výnimky z vedenia záznamov podľa čl. 30 GDPR. Článok 8 viaže účinnosť na dvadsiaty deň po uverejnení v Úradnom vestníku EÚ. Dátum uverejnenia ešte nemáme overený.",
+      "Omnibus IV · The exemption from record keeping under Article 30 GDPR changes. Article 8 provides for entry into force on the twentieth day after publication in the EU Official Journal. We have yet to verify the publication date."
+    ],
+    "src": "https://www.consilium.europa.eu/media/fkqh5tgo/pe-49-2026-init_en.pdf#page=38",
+    "how": "stated",
+    "checked": "2026-12-21"
+  }
+]

@@ -68,3 +68,10 @@
 .facts{margin:10px 0;font-size:15px}.facts summary{cursor:pointer;color:var(--green);font-weight:700}
 .practical{padding:10px 14px;border-left:3px solid var(--green);background:var(--tint);font-size:.94em}
 .practical strong{display:block;color:var(--green)}
+.dates{margin:28px 0}.dates h1,.dates h2{margin-bottom:18px}
+.dateRow{border-top:1px solid var(--line);padding:16px 0}
+.dateRow strong{color:var(--green);margin-right:16px}
+.dateRow p{margin:5px 0}.dateRow a,.dateRow small{font-size:14px}
+.dateRow button{margin:6px 12px}.dateRow small{color:var(--muted);display:block}
+.dates .bar{margin-bottom:18px}.dates select{max-width:100%}
+.upcoming .dateRow{font-size:16px;padding:12px 0}

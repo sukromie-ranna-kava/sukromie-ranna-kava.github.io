@@ -85,3 +85,7 @@ Každý incident a každé rozhodnutie vrátane krátkych majú case a events. P
 Krátko má najviac šesť položiek, každá jednu vetu do 280 znakov a vlastný zdroj. Povinný type je breach, decision alebo reading. Pri decision uveď status. Bez act. Dodrž questions aj q, poradie zdrojov a zhodu významu SK/EN.
 
 V súkromnom review doplň selection.eu_reason a home_reason pri absencii danej oblasti, override pri prekročení orientačných limitov alebo nízkej priorite. Kontroluj action, local, facts, deadlines a status_check podľa prítomnosti poľa (ok/hold/na). Hodnoty počtov sa počítajú automaticky. Kontrola pôvodného dôkazu je vždy na redaktorovi.
+
+### Termíny
+
+Pri konkrétnom budúcom termíne použi v @ poli deadlines zoznam riadkov ["YYYY-MM-DD","kind","Presný účel SK.","Precise purpose EN.",1,"stated"]. Číslo odkazuje na zdroj od 1. Kind je effect, deadline, consultation, judgment, opinion alebo meeting. Pri computed vysvetli výpočet v oboch jazykoch. Over dátum, dotknuté osoby, prípadnú výnimku a príslušné časové pásmo. Termín bez overeného dátumu nepridávaj ako dátum. Skontroluj zhodu so samostatným assets/calendar-seed.json a celým katalógom, aby sa nezdvojil. Opravy základného kalendára, odklady a zrušenia rieš udržiavacou revíziou oddelene od vydania. Pri zmene si poznač pôvodný aj nový termín a zdroj. Import do osobného kalendára je jednorazový.

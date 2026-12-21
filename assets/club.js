@@ -145,7 +145,7 @@ function home(){
  const row=el('div','metric',label);row.append(el('strong','',String(count)));radar.append(row)}
  block.append(radar);$('.intro').before(block)
 }
-home();personal();
+home();personal();document.dispatchEvent(new Event('coffee-home'));
 function download(filename,body,type){
  const u=URL.createObjectURL(new Blob([body],{type})),a=link('',u);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)
 }
