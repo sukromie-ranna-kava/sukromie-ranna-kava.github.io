@@ -53,3 +53,9 @@ Z pôvodných verejných zdrojov over novinku, dátum a súčasný stav. Pred z�
 Pracuj s aktuálnym main. Pred pridaním odlož presnú kópiu pôvodného JSON mimo webu. Po doplnení spusti python3 _live.py POVODNY_JSON POSLEDNA_UZAVIERKA AKTUALNY_CAS_ISO. Výsledok VALID je technický predpoklad. Pri redakčnej neistote alebo chybe nepublikuj. Odovzdaj iba presne overený JSON s kontrolou pôvodnej SHA. Pri konflikte načítaj aktuálnu verziu a opakuj kontrolu bez prepisu cudzích zmien. Skontroluj commit a obe titulky. Ranné vydania podliehajú pôvodnej kontrole GREEN.
 
 Čítanie priebežných správ nepridáva sledovanie ani úložisko. Text je v HTML, zdroj sa otvorí iba po kliknutí bez odovzdania referera. Ak si čitateľ zvolí režim offline, kópia titulky podlieha rovnakým pravidlám obnovy a vymazania ako zvyšok rozhrania.
+
+### Ranné vydanie cez pripojený GitHub
+
+Ak nie je k dispozícii prihlásený git, vychádzaj z aktuálneho main a overenej úplnej kópie repozitára. GitHub poskytne SHA main, SHA jeho stromu a celý výsledok GET git/trees/SHA?recursive=1. Mimo webu priprav base.json s kľúčmi repo (owner/name), branch (main), head (SHA commitu), tree (celá odpoveď pre strom). Zachovaj všetky kontroly vrátane súkromného review.json a GREEN.
+
+Spusti python3 _publish.py D /private/review.json --prepare-github /private/base.json. Režim iba pripraví zoznam šiestich overených súborov a odtlačky. Pred zápisom potvrď zhodu main, rodiča a základného stromu. Cez GitHub vytvor nad týmto stromom iba šesť povolených blobov vrátane oboch PNG, porovnaj SHA každého s výstupom a over celý rozdiel stromov pred vytvorením commitu. Aktualizuj main len s expected_sha rodiča a force=false. Pri konflikte zastav a zopakuj kontrolu s novým základom. Over SHA main, úspech Pages a text na oboch URL. Nikdy nezapisuj súkromné súbory. Samotná príprava ani commit nie sú potvrdením nasadenia.
