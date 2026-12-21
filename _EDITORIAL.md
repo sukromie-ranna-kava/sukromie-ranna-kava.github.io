@@ -1,6 +1,6 @@
 # Verejné vydanie
 
-Použi čistú aktuálnu kópiu main. D je dátum uzávierky YYYY-MM-DD. Do vydania/D.md ulož iba verejný text. YAML obsahuje layout default, issue true, issue_date ako reťazec D, edition, title, description, permalink /vydania/D/ a questions. Questions je slovník s presným textom každého nadpisu ### ako kľúčom a jednou konkrétnou diskusnou otázkou k prípadu ako hodnotou. Pod jediným # nasleduje úvod a štyri ## rubriky v dohodnutom poradí. Každá správa má nadpis ### a zdroje v tvare [text](https://...). Prázdnu rubriku možno ponechať bez položiek. Nepoužívaj HTML ani Liquid.
+Použi čistú aktuálnu kópiu main. D je dátum uzávierky YYYY-MM-DD. Do vydania/D.md ulož iba verejný text. YAML obsahuje layout default, issue true, issue_date ako reťazec D, edition, title, description, permalink /vydania/D/ a questions. Questions je slovník s presným textom každého nadpisu ### ako kľúčom a jednou konkrétnou diskusnou otázkou k prípadu ako hodnotou. Pod jediným # nasleduje úvod a rubriky podľa pravidiel formátu 2.0. Každá správa má nadpis ### a zdroje v tvare [text](https://...). Prázdne rubriky od prechodu vynechaj. Nepoužívaj HTML ani Liquid.
 
 Do _edition/D.txt zapíš len verejné údaje podľa vzoru _edition/2026-12-14.txt. Prvý riadok tvorí krátky slovenský titulok na kartu, krátky anglický a plný anglický titulok oddelené znakom |. Každý ďalší riadok patrí jednej správe ### v rovnakom poradí. Formát je:
 
@@ -65,3 +65,23 @@ Titulka, perex, karty a pick 1 sledujú najsilnejší príbeh bez ohľadu na por
 Samostatne prever slovenské a české úrady, súdy a predpisy vrátane prípravy zákonov, inštitúcie EÚ a Úradný vestník. Vychádzaj výlučne z verejných podkladov. Vlastné zapojenie autora vyžaduje predchádzajúce schválenie formulácie. Praktický krok uveď iba tam, kde je podložený a čitateľ vie, koho sa týka.
 
 Cieľom je 4–6 plných správ, po zavedení krátkeho formátu aj 2–5 stručných a najviac jedna záverečná zaujímavosť v rámci plných správ. Pri slabom dni menej. Výraznú koncentráciu na jedinú krajinu alebo prekročenie rozsahu vysvetli v súkromnej kontrole. Dôvody výberu, interné výnimky ani kontrolný záznam nepatria do verejných dát.
+
+### Formát od uzávierky 2026-12-21
+
+Pôvodné štyri rubriky podľa poradia ostávajú len v starších vydaniach. Nové používajú presné nadpisy v tomto poradí. Vynechaj celé prázdne rubriky. Číslo správy n určuje jej pozícia, pick 1 môže byť kdekoľvek.
+
+| Nadpis po ## | English | k |
+|---|---|---|
+| 📜 Pravidlá a usmernenia | Rules and guidance | 2 |
+| ⚖️ Rozhodnutia | Decisions | 1 |
+| 🔓 Úniky dát | Data breaches and incidents | 0 |
+| ⚡ Krátko | In brief | 4 |
+| 🔍 Na záver | One last thing | 3 |
+
+Každý @ riadok môže niesť scope (eu pre inštitúcie EÚ, home pre SK/CZ), voliteľné act a local ako dvojice [sk,en] po 20 až 320 znakov. Použi len doložené, konkrétne poznámky. Pri local vždy over účinné ustanovenie. Po texte daj odkazy na samostatný riadok. Pri pravidlách a rozhodnutiach uveď status ako dvojicu [sk,en] vrátane rozlíšenia návrhu, prijatia, účinnosti, konzultácie, usmernenia, procesného kroku či rozsudku. V texte vysvetli stav aj bez štítkov. Použi HTTPS.
+
+Každý incident a každé rozhodnutie vrátane krátkych majú case a events. Pri incidente je stage najpresnejší doložený stav z možností suspected, access, exfiltration, published, availability, integrity. Ďalšie následky a neistotu vysvetli v texte. Pri plnom rozhodnutí pridaj facts v tvare {"ref":"","decided":"","outcome":["Výrok.","Outcome."],"final":"unknown","amount":null,"currency":""}. Dátum rozhodnutia má formát YYYY-MM-DD. Právoplatnosť yes/no/unknown vyžaduje samostatné overenie. Pri preukázanej pokute nastav fine na true, sumu ako číslo a menu ako kód ISO. Neznámy dátum, spis a menu nechaj prázdne.
+
+Krátko má najviac šesť položiek, každá jednu vetu do 280 znakov a vlastný zdroj. Povinný type je breach, decision alebo reading. Pri decision uveď status. Bez act. Dodrž questions aj q, poradie zdrojov a zhodu významu SK/EN.
+
+V súkromnom review doplň selection.eu_reason a home_reason pri absencii danej oblasti, override pri prekročení orientačných limitov alebo nízkej priorite. Kontroluj action, local, facts, deadlines a status_check podľa prítomnosti poľa (ok/hold/na). Hodnoty počtov sa počítajú automaticky. Kontrola pôvodného dôkazu je vždy na redaktorovi.

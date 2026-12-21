@@ -7,11 +7,16 @@
  try{
  const [data,labels]=await Promise.all([get('catalog'),get('labels')]);
  const label=(type,x)=>labels[type][x]?.[en]||x;
- const all=data.filter(x=>!view||weekly||x.k===view-1);
+ const all=data.filter(x=>!view||weekly||x.k===view-1||(x.k===4&&x.type===(view===1?"breach":"decision")));
  const options=(id,values,fn)=>[...new Set(values)].filter(v=>v!=='-').sort((a,b)=>fn(a).localeCompare(fn(b),en?'en':'sk')).forEach(v=>$(id).add(new Option(fn(v),v)));
  const day=d=>new Date(d+'T12:00:00Z').toLocaleDateString(en?'en-GB':'sk-SK',{timeZone:'UTC'});
  const end=d=>new Date(Date.parse(d)+6*86400000).toISOString().slice(0,10);
  const ids=weekly?['week']:['q','country','office','topic'];
+ if(view===2){
+  const money=make('select','');money.id='fineOrder';money.add(new Option(tr('Najnovšie','Newest first'),''));
+  for(const c of [...new Set(all.map(x=>x.facts?.currency).filter(Boolean))].sort())money.add(new Option(tr('Najvyššie pokuty · ','Largest fines · ')+c,c));
+  if(money.options.length>1){const group=make('label',tr('Zoradenie','Sort by'));group.append(money);form.querySelector('button').before(group);ids.push('fineOrder')}
+ }
  if(weekly){
    const weeks=[...new Set(all.map(x=>x.week))].filter(d=>end(d)<=data[0].day);
    weeks.forEach(w=>$('week').add(new Option(day(w)+' – '+day(end(w)),w)));
@@ -20,7 +25,7 @@
    options('office',all.flatMap(x=>x.o.split('/')),v=>v);
    options('topic',all.flatMap(x=>x.t),v=>label('topic',v));
  }
- for(const x of all)x.full=fold([x.h,x.b,x.lead,x.day,x.o,x.c,x.t,x.c.map(c=>labels.country[c]||c),x.t.map(t=>labels.topic[t])].flat(3).join(' '));
+ for(const x of all)x.full=fold([x.h,x.b,x.act,x.local,x.facts?.ref,x.facts?.outcome,x.status,x.lead,x.day,x.o,x.c,x.t,x.c.map(c=>labels.country[c]||c),x.t.map(t=>labels.topic[t])].flat(3).join(' '));
  let limit=20;
  function render(){
    let list;
@@ -35,12 +40,14 @@
     list=all.filter(x=>(!$('country').value||x.c.includes($('country').value))&&
      (!$('office').value||x.o.split('/').includes($('office').value))&&(!$('topic').value||x.t.includes($('topic').value))&&words.every(w=>x.full.includes(w)));
    }
+   const currency=$('fineOrder')?.value;
+   if(currency)list=list.filter(x=>x.facts?.currency===currency).sort((a,b)=>b.facts.amount-a.facts.amount);
    $('total').textContent=list.length?tr('Počet správ · ','Stories · ')+list.length:tr('Žiadne výsledky. Skús zmeniť výber.','No results. Try changing the filters.');
    if(weekly&&list.length)$('total').textContent=selected?tr('Redakčný výber','Editor’s picks'):tr('Starší výber podľa hodnotenia','Earlier picks by rating');
    $('results').replaceChildren();
    list.slice(0,limit).forEach((x,i)=>{
     const a=make('a','');a.className='hit';a.href=(en?'/en/issues/':'/vydania/')+x.day+'/#story-'+x.n;
-    const meta=[x.archive?(en?"Archive note":"Archívna poznámka"):"",day(x.day),...x.c.map(v=>label('country',v)),x.o==='-'?'':x.o,...x.t.map(v=>label('topic',v))].filter(Boolean);
+    const meta=[x.archive?(en?"Archive note":"Archívna poznámka"):"",day(x.day),x.facts?.amount?x.facts.amount+' '+x.facts.currency:'',...x.c.map(v=>label('country',v)),x.o==='-'?'':x.o,...x.t.map(v=>label('topic',v))].filter(Boolean);
     const box=make('div','');box.append(make('h3',x.h[en]));
     let s=selected?selected[i][en+1]:x.b[en],start=0;
     if(!weekly){const idx=fold(s).indexOf(fold($('q').value.trim().split(/\s+/)[0]));if(idx>130)start=Math.max(0,s.lastIndexOf(' ',idx-45))}

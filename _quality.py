@@ -1,5 +1,7 @@
 """Private review record. Exit 0 green, 2 hold, 1 reject. No publishing."""
 import json,sys,hashlib,re
+sys.dont_write_bytecode=True
+from _format2 import FORMAT2_FROM,selection,review_selection
 from pathlib import Path
 from datetime import date,timedelta
 root=Path(__file__).resolve().parent
@@ -17,10 +19,16 @@ def snapshot(d):
  data=json.loads((root/files[-1]).read_text())
  stories=[x for x in data if x['day']==d]
  if not stories or any(x.get('archive') for x in stories):raise ValueError('empty or historical')
- return dict(close=d,start=start.isoformat(),sha256=hashes,
+ result=dict(close=d,start=start.isoformat(),sha256=hashes,
   coverage={k:dict(status='',channels='',dates='',fallback='') for k in channels},
   items={str(x['n']):dict(title=x['h'],published='',event='',new_fact='',evidence='',source='',status='',translation='',duplicate='',legal='',language='',links={u:'' for u in x['src']}) for x in stories},
   second_pass='',omissions='',verdict='HOLD')
+ if d>=FORMAT2_FROM:
+  result['selection']=dict(**selection(stories),eu_reason='',home_reason='',override='')
+  for x in stories:
+   for name,k in [('action','act'),('local','local'),('deadlines','deadlines'),('facts','facts'),('status_check','status')]:
+    result['items'][str(x['n'])][name]='hold' if k in x else 'na'
+ return result
 def check(actual,expected):
  pending=[]
  def require(ok,msg):
@@ -29,6 +37,7 @@ def check(actual,expected):
   return isinstance(v,str) and len(v.strip())>=5 and v.strip().lower() not in ('unknown','pending','todo','neoverené')
  for key in ['close','start','sha256']:require(actual[key]==expected[key],key)
  for key in ['items','coverage']:require(set(actual[key])==set(expected[key]),key)
+ if 'selection' in expected:review_selection(actual,expected,require,note,pending)
  for k,c in actual['coverage'].items():
   if c['status'] not in ('checked','fallback') or not note(c['channels']) or not note(c['dates']) or (c['status']=='fallback' and not note(c['fallback'])):pending.append(k)
  for n,t in actual['items'].items():

@@ -3,6 +3,9 @@ from pathlib import Path
 from datetime import date,timedelta
 import os, re, json, yaml, html
 from urllib.parse import urlparse
+import sys
+sys.dont_write_bytecode=True
+from _format2 import FORMAT2_FROM,sections2,validate
 from PIL import Image,ImageDraw,ImageFont
 root=Path(__file__).resolve().parent
 os.chdir(root)
@@ -46,7 +49,7 @@ if __name__=='__main__':
  labels_en=json.loads(Path('_data/source_labels.json').read_text())
  cat=[]
  for f in sorted(Path('vydania').glob('*.md'),reverse=True):
-  day=f.stem;dt=date.fromisoformat(day)
+  day=f.stem;modern=day>=FORMAT2_FROM;dt=date.fromisoformat(day)
   _,head,body=f.read_text().split('---\n',2);info=yaml.safe_load(head)
   assert info['issue'] and info['issue_date']==day and info['permalink']=='/vydania/'+day+'/'
   rows=Path('_edition/'+day+'.txt').read_text().strip().splitlines()
@@ -54,7 +57,7 @@ if __name__=='__main__':
   for line in rows:
    if line.startswith('@'):
     meta=json.loads(line[1:]);n=meta.pop('n')
-    assert n not in extra and set(meta)<=set('quiz case events articles sector fine q intro pick compare note archive quick weekly'.split())
+    assert n not in extra and set(meta)<=set('quiz case events articles sector fine q intro pick compare note archive quick weekly'.split())| (set('act local scope stage facts status deadlines type'.split()) if modern else set())
     extra[n]=meta
   rows=[r for r in rows if not r.startswith('@')]
   assert all(0<n<len(rows) for n in extra)
@@ -66,15 +69,20 @@ if __name__=='__main__':
   ed+=str(dt.day)+' '+month+' '+str(dt.year)
   u='/en/issues/'+day+'/'
   sections=re.split('^## ',body,flags=re.M)[1:]
-  assert len(sections)==4
+  if modern:
+   order={sk:(i,en,k) for i,(sk,en,k) in enumerate(sections2)}
+   names2=[part.splitlines()[0].strip() for part in sections]
+   assert names2 and names2==[sk for sk,_,_ in sections2 if sk in names2],'Section names/order'
+  else:assert len(sections)==4
   out=[];i=0;names=[];seen=set();questions={}
   intro=extra[1]['intro']
   assert len(intro)>30 and '|' not in intro
   assert sorted(y['pick'] for y in extra.values() if 'pick' in y)==list(range(1,min(5,len(rows))+1)), day
   for k,part in enumerate(sections):
+   if modern:_,heading,k=order[names2[k]]
    chunk=re.split('^### ',part,flags=re.M)[1:]
    if not chunk:continue
-   out.append('## '+['Data breaches and incidents','Decisions','Worth reading','One last thing'][k])
+   out.append('## '+heading if modern else '## '+['Data breaches and incidents','Decisions','Worth reading','One last thing'][k])
    for raw in chunk:
     h,content=raw.strip().split('\n',1);h=h.strip()
     assert h in info['questions'] and h not in seen,(day,h)
@@ -97,6 +105,10 @@ if __name__=='__main__':
     for dt0,j,sk0,en0 in details.get('events',[]):
      assert date.fromisoformat(dt0)<=dt and 1<=j<=len(links)
     cat.append(dict(**details,src=links,question=info['questions'][h],lead=[body.split("## ")[0].strip(),info["description"],title,intro] if i==1 else [],day=day,week=(dt-timedelta(days=dt.weekday())).isoformat(),n=i,k=k,c=countries.split(','),o=org,t=t.split(','),r=int(rank),h=[h,eh],b=[' '.join(text.split()),desc]))
+    if modern:validate(cat[-1],content)
+  if modern:
+   assert sum(x['day']==day and x['k']==3 for x in cat)<=1,'One closing story'
+   assert sum(x['day']==day and x['k']==4 for x in cat)<=6,'Too many briefs'
   perex=next(v['quick'][1] for v in extra.values() if v.get('pick')==1)
   if day>='2026-12-21':
    from datetime import datetime

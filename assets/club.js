@@ -19,6 +19,8 @@ const read=k=>{try{return JSON.parse(localStorage.getItem('coffee:'+k))||{}}catc
 const write=(k,v)=>{try{if(Object.keys(v).length)localStorage.setItem('coffee:'+k,JSON.stringify(v));else localStorage.removeItem('coffee:'+k)}catch{show(T('Úložisko je nedostupné. Zmena platí iba na tejto stránke.','Storage unavailable. Changes only apply to this page.'))}};
 let prefs=read('prefs'),marks=read('marks');
 const has=x=>Object.hasOwn(marks,key(x));
+const kind=x=>x.k===4?({breach:0,decision:1,reading:2})[x.type]:x.k;
+const scope=x=>x.scope==='home'?T('Doma','Slovakia / Czechia'):x.scope==='eu'?T('EÚ','EU'):'';
 const label=(type,k)=>labels[type][k]?.[L]||k;
 function dialog(title){
  const d=el('dialog','dialog'),head=el('div','bar');
@@ -137,7 +139,7 @@ function home(){
  block.append(group)
  }
  const recentItems=data.filter(x=>!x.archive&&x.day>=new Date(Date.parse(latest)-6*86400000).toISOString().slice(0,10));
- const radar=el('div'),num=k=>recentItems.filter(x=>x.k===k).length;
+ const radar=el('div'),num=k=>recentItems.filter(x=>kind(x)===k).length;
  radar.append(link(T('Radar za 7 dní','7-day radar'),T('/radar/','/en/radar/')+'#7'),el('p','muted',T('Vydania do ','Issues through ')+fmt(latest)));
  for(const [label,count] of [[T('Všetky správy','All stories'),recentItems.length],[T('Incidenty','Incidents'),num(0)],[T('Rozhodnutia','Decisions'),num(1)]]){
  const row=el('div','metric',label);row.append(el('strong','',String(count)));radar.append(row)}
@@ -227,7 +229,7 @@ async function radar(){
  for(const c of countries)ranking.append(button(label('country',c)+' · '+counts[c],()=>choose(c),country.value===c?'picked':'outline'));
  grid.replaceChildren(frame,ranking);
  const filtered=list.filter(x=>!country.value||x.c.includes(country.value));
- const history={};for(const d of new Set(filtered.map(x=>x.day)))history[fmt(d)]=filtered.filter(x=>x.day===d&&x.k===0).length;
+ const history={};for(const d of new Set(filtered.map(x=>x.day)))history[fmt(d)]=filtered.filter(x=>x.day===d&&kind(x)===0).length;
  function chart(title,arr){
   const group=el('div');group.append(el('h3','',title));
   const bins=new Map();for(const k of arr)bins.set(k,(bins.get(k)||0)+1);
@@ -240,7 +242,7 @@ async function radar(){
  for(const [k,v] of Object.entries(history)){
  const meter=el('meter');meter.min=0;meter.max=Math.max(1,...Object.values(history));meter.value=v;
  graph.append(el('div','',k+' · '+v),meter)}
- stats.replaceChildren(chart(T('Odvetvia pri incidentoch','Incidents by sector'),filtered.filter(x=>x.k===0&&sectors[x.sector]).map(x=>sectors[x.sector][L])),chart(T('Zmienené úrady','Authorities mentioned'),filtered.filter(x=>x.o!=='-').flatMap(x=>x.o.split('/'))),chart(T('Témy','Topics'),filtered.flatMap(x=>x.t.map(t=>label('topic',t)))),chart(T('GDPR · doložené porušenia vo výbere','Selected GDPR infringements'),filtered.flatMap(x=>(x.articles||[]).map(n=>T('Čl. ','Art. ')+n))),graph);
+ stats.replaceChildren(chart(T('Odvetvia pri incidentoch','Incidents by sector'),filtered.filter(x=>kind(x)===0&&sectors[x.sector]).map(x=>sectors[x.sector][L])),chart(T('Zmienené úrady','Authorities mentioned'),filtered.filter(x=>x.o!=='-').flatMap(x=>x.o.split('/'))),chart(T('Témy','Topics'),filtered.flatMap(x=>x.t.map(t=>label('topic',t)))),chart(T('GDPR · doložené porušenia vo výbere','Selected GDPR infringements'),filtered.flatMap(x=>(x.articles||[]).map(n=>T('Čl. ','Art. ')+n))),graph);
  results.replaceChildren(el('h2','',(country.value?label('country',country.value):T('Všetky správy','All stories'))+' · '+filtered.length) )
  let shown=0;
  function more(){
@@ -333,12 +335,27 @@ function issue(){
  const short=x=>x.b[L].replace(/[*]/g,'').split(/(?<=[!?])\s+|(?<!\d)\.\s+(?=[A-ZÀ-Ž])/u)[0].replace(/([^.!?])$/,'$1.');
  for(const x of rank){
  const r=line(x),ev=(x.events||[]).map(v=>v[0]).sort().pop();
- r.querySelector('.eyebrow').textContent=[ev?fmt(ev):'',x.c.map(k=>label('country',k)).join(', ')].filter(Boolean).join(' · ');
+ r.querySelector('.eyebrow').textContent=[ev?fmt(ev):'',scope(x),x.c.map(k=>label('country',k)).join(', ')].filter(Boolean).join(' · ');
  r.firstChild.append(el('p','',x.quick?.[L]||short(x)));r.querySelector('a').onclick=e=>{if(!e.ctrlKey&&!e.metaKey)setMode(1)};brief.append(r)
  }
  const readings=[];
  blocks.forEach((a,i)=>{
  const x=items[i],copy=a.querySelector('.copy'),row=a.querySelector('.actions');
+ if(x.type||x.stage||x.status||x.facts||x.scope||x.act||x.local){
+ const head=a.querySelector('h3');
+ const stages={suspected:['Podozrenie','Suspected'],access:['Potvrdený prístup','Access confirmed'],exfiltration:['Odcudzenie dát','Data theft'],published:['Zverejnené dáta','Data disclosed publicly'],availability:['Nedostupnosť','Loss of availability'],integrity:['Zmena údajov','Integrity affected']};
+ const meta=[scope(x),...x.c.filter(c=>c!=='EU'||!scope(x)).map(c=>label('country',c)),x.o==='-'?'':x.o,[T('Incident','Incident'),T('Rozhodnutie','Decision'),T('Čítanie','Reading'),T('Na záver','Closing story')][kind(x)],stages[x.stage]?.[L],x.status?.[L]].filter(Boolean).join(' · ');
+ const box=el('div','storyHeading');head.before(box);box.append(el('div','eyebrow',meta),head);
+ if(x.facts){
+ const f=x.facts,card=el('details','facts'),fin={yes:T('Právoplatné','Final'),no:T('Neprávoplatné','Not final'),unknown:T('Právoplatnosť neoverená','Finality unverified')};
+ card.append(el('summary','',T('Údaje o rozhodnutí','Decision details')),el('p','',[f.ref,f.decided?fmt(f.decided):'',fin[f.final],f.amount?new Intl.NumberFormat(L?'en-GB':'sk-SK',{style:'currency',currency:f.currency}).format(f.amount):''].filter(Boolean).join(' · ')),el('p','',f.outcome[L]));box.append(card)
+ }
+ const end=copy.querySelector('.actions'),last=end.previousElementSibling;
+ const target=last?.querySelector('a')&&[...last.childNodes].every(v=>v.nodeName==='A'||!v.textContent.replace(/[ ·,|\s]/g,''))?last:end;
+ for(const [field,title] of [['act',T('Čo s tým','What to do')],['local',T('Pre slovenskú prax','In Slovakia')]])if(x[field]){
+ const p=el('p','practical');p.append(el('strong','',title),document.createTextNode(' '+x[field][L]));target.before(p)
+ }
+ }
  readings.push([x.h[L],...[...copy.querySelectorAll('p')].map(p=>p.textContent)].join('. '));
  ai(row);row.append(bookmark(x));
  const menu=el('details','storyMenu'),trigger=el('summary','',T('⋯ Viac','⋯ More'));
@@ -346,7 +363,7 @@ function issue(){
  menu.append(trigger);copy.append(menu);
  for(const child of copy.querySelectorAll('.aiMode,.actions,.note,.status'))menu.append(child);
  menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;trigger.focus()}};
- const d=el('div','deeper');d.append(el('strong','',T('Na zamyslenie','Consider this')),el('p','',L?x.q:x.question));
+ const d=el('div','deeper');
  const links=el('div','bar');x.src.forEach((v,k)=>links.append(link((k+1)+' · '+new URL(v).hostname.replace(/^www\./,''),v)));d.append(links);
  const related=data.filter(y=>!y.archive&&y!==x&&(!x.case||x.case!==y.case)&&y.t.some(t=>x.t.includes(t))).sort((a,b)=>b.r-a.r).slice(0,2);
  if(related.length){d.append(el('strong','',T('Podobné témy','Related reading')));for(const y of related)d.append(link(y.h[L],url(y)))}
@@ -355,12 +372,12 @@ function issue(){
  const buttons=['Espresso','Cappuccino','Lungo'].map((n,i)=>button(n,()=>{write('reader',{mode:i});setMode(i)},'outline'));
  const caption=el('div','muted');modes.append(...buttons);controls.append(caption);
  let mode=1;
- const cancel=audio(controls,()=>mode===0?rank.map(x=>x.h[L]+'. '+short(x)).join('. '):[$('h1').textContent,$('.top .lead')?.textContent,...readings.map((v,i)=>v+(mode===2?' '+blocks[i].querySelector('.deeper p').textContent:''))].join('. '));
+ const cancel=audio(controls,()=>mode===0?rank.map(x=>x.h[L]+'. '+short(x)).join('. '):[$('h1').textContent,$('.top .lead')?.textContent,...readings.map((v,i)=>v+(mode===2?' '+(items[i].facts?.outcome[L]||''):''))].join('. '));
  function setMode(i){
  cancel();mode=i;buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
  brief.hidden=i!==0;stories.hidden=i===0;$('.whole').hidden=i===0;$('.sections').hidden=i===0;
  stories.classList.toggle('lungo',i===2);
- caption.textContent=[T('Rýchly prehľad','Quick summaries'),T('Celé vydanie','Full issue'),T('Celé vydanie s otázkami, zdrojmi a súvisiacimi správami','Full issue with discussion questions, sources and related stories')][i]
+ caption.textContent=[T('Rýchly prehľad','Quick summaries'),T('Celé vydanie','Full issue'),T('Celé vydanie so zdrojmi a súvisiacimi správami','Full issue with sources and related stories')][i]
  }
  const days=[...new Set(data.map(x=>x.day))].sort(),ix=days.indexOf(date);
  const nav=el('nav','issuesNav');nav.setAttribute('aria-label',T('Ďalšie vydania','Browse issues'));
