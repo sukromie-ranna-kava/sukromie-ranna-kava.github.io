@@ -10,56 +10,6 @@ const key=x=>x.day+'#'+x.n;
 const get=async n=>{const r=await fetch('/assets/'+n+'.json');if(!r.ok)throw Error(n);return r.json()};
 const show=txt=>{const a=el('div','toast',txt);a.setAttribute('role','status');document.body.append(a);setTimeout(()=>a.remove(),3600)};
 if($('.privacy'))return;
-// Build the public prompt locally. Only a reader click can share or copy it.
-for(const story of document.querySelectorAll('.bulletins details')){
- const body=story.querySelector('.bulletin-body');
- const title=story.querySelector('.bulletin-title')?.textContent.trim();
- const day=story.querySelector('time')?.dateTime;
- const summary=body?.querySelector('p')?.textContent.trim();
- if(!title||!summary||!day)continue;
- const urls=[...body.querySelectorAll('.bulletin-links a')].filter(a=>a.protocol==='https:').map(a=>a.href);
- if(!urls.length)continue;
- const request=T(
-  'Čo sa v tomto prípade odvtedy zmenilo? Vyhľadaj aktuálne informácie na webe. Začni uvedenými zdrojmi a dohľadaj ďalšie pôvodné vyjadrenia alebo rozhodnutia. Po slovensky stručne vysvetli, čo bolo nové k uvedenému dátumu a čo pribudlo neskôr. Odlíš potvrdené fakty od tvrdení a uveď dátumy aj priame odkazy. Ak nemáš prístup na web alebo nenájdeš ďalší vývoj, povedz to.',
-  'What has changed in this case since the update? Search the web, starting with the sources below. Look for further first-hand statements or decisions. Briefly explain in English what was new on the date shown and what happened later. Distinguish confirmed facts from claims and give dates and direct links. Say if you cannot browse or find no further developments.'
- );
- const text=[request,day+' · '+title,summary,urls.join('\n')].join('\n\n');
- const area=el('div','bulletin-ask'),hint=el('div','note'),status=el('div','status');
- status.setAttribute('role','status');
- let native=false;
- try{native=typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare({text}))}catch{}
- const label=T('Opýtať sa AI','Ask AI');
- const ask=button(label,async()=>{
-  status.textContent='';
-  if(native){
-   try{await navigator.share({text});return}
-   catch(e){
-    if(e.name==='AbortError')return;
-    native=false;describe();
-    status.textContent=T('Zdieľanie sa nepodarilo. Ďalším kliknutím text skopíruješ.','Sharing failed. Click again to copy the text.');
-    return;
-   }
-  }
-  try{
-   await navigator.clipboard.writeText(text);
-   status.textContent=T('Skopírované. Vlož otázku do chatu so svojím asistentom.','Copied. Paste the question into your AI chat.');
-  }catch{
-   let field=area.querySelector('textarea');
-   if(!field){
-    field=el('textarea');field.readOnly=true;field.value=text;
-    field.setAttribute('aria-label',T('Text pre AI','Text for your AI assistant'));area.append(field);
-   }
-   status.textContent=T('Skopíruj označený text do svojho asistenta.','Copy the selected text into your AI chat.');
-   field.focus();field.select();
-  }
- },'ask-news');
- function describe(){
-  hint.textContent=native?T('V ponuke zdieľania vyber asistenta. Dostane otázku, správu a odkazy.','Choose an assistant in the share menu to send the question, story and links.'):T('Skopíruje otázku, správu a odkazy do schránky.','Copies the question, story and links to your clipboard.');
- }
- hint.id=story.id+'-hint';ask.setAttribute('aria-describedby',hint.id);
- ask.setAttribute('aria-label',label+' · '+title);describe();
- area.append(ask,hint,status);body.append(area);
-}
 let data,labels;
 try{[data,labels]=await Promise.all([get('catalog'),get('labels')])}catch{
  if($('.panel'))$('.panel').textContent=T('Načítanie zlyhalo. Obnov stránku online.','Could not load data. Refresh online.');return

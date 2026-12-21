@@ -44,19 +44,13 @@ V pondelok vlož do objektu @ s n=1 nedeľného vydania pole weekly. Obsahuje 1 
 
 V piatok v súkromnom audite skontroluj aj funkcie archívu. Prvý piatok v mesiaci over všetky vydania, odkazy, obsah po presmerovaní, jazyky, RSS, Radar, režim offline, ochranu súkromia a bezpečnosť. Pri zmene dátových tokov urob kontrolu pred nasadením. Bez zmien webu počas auditu. Na publikovanie naďalej platí pôvodná kontrola GREEN a šesť povolených súborov.
 
-## Práve sa deje / Latest updates
+## Výber pre DPO
 
-Samostatné verejné novinky medzi vydaniami. Jediným výstupom priebežného behu na main je _data/updates.json, v poradí od najstaršej po najnovšiu. HTML vytvára Jekyll v oboch jazykoch. Po novej uzávierke sa staré správy na titulke automaticky skryjú, v histórii Git zostávajú verejné. Denný archív, Radar a RSS počítajú len vydania.
+Každé pracovné ráno porovnaj pôvodné zdroje so samostatnou rešeršou európskej praxe. Zahrň aj aktuality a metodické výstupy úradov, ak menia odpoveď na konkrétnu otázku. Usmernenia a stanoviská patria do čítania. Pri rozhodnutiach vysvetli skutok, výrok a hranice použitia. Dátum rozsudku a dátum novej verejnej informácie over oddelene. Výber nesľubuje úplnosť. Ak prevažuje jeden úrad, prever medzery inde, bez kvót a bez rozšírenia obdobia.
 
-Z pôvodných verejných zdrojov over novinku, dátum a súčasný stav. Pred zápisom nezávisle znovu prečítaj zdroje, over SK/EN texty a duplicity. Dátum day označuje prvé oznámenie alebo podstatnú novinku v miestnom čase, checked je čas overenia ISO 8601 s posunom Europe/Madrid a sekundami. Pole case spája pokračovania, id je jedinečné pre udalosť. Spoločné odkazy uvádzaj priamo vo formáte HTTPS. Žiadne pracovné poznámky, súkromné zdroje, osobné kontakty, HTML ani texty tretích strán bez redakčnej kontroly.
+V piatok pokrývajú správy štvrtok. Za úvodom pred prvým nadpisom druhej úrovne môže byť krátky samostatný odsek **Týždeň v súvislostiach** / **The week in context** s dátumami od predchádzajúceho piatka do štvrtka. Z dvoch overených prípadov vyber jednu spoločnú praktickú otázku, vysvetli rozhodujúci rozdiel aj hranicu porovnania. Odkáž na oba pôvodné verejné zdroje. Ak porovnanie nič nepridáva, odsek vynechaj. Použi bežný Markdown v úvode SK a rovnaký obsah v intro EN pri n=1 (oddeľ odseky dvoma znakmi nového riadka zapísanými ako JSON escape). Bez ďalšej správy, karty či záznamu v katalógu. Skontroluj oba úvody aj odkazy osobitne, nezapočítaj ich medzi novinky.
 
-Pracuj s aktuálnym main. Pred pridaním odlož presnú kópiu pôvodného JSON mimo webu. Po doplnení spusti python3 _live.py POVODNY_JSON POSLEDNA_UZAVIERKA AKTUALNY_CAS_ISO. Výsledok VALID je technický predpoklad. Pri redakčnej neistote alebo chybe nepublikuj. Odovzdaj iba presne overený JSON s kontrolou pôvodnej SHA. Pri konflikte načítaj aktuálnu verziu a opakuj kontrolu bez prepisu cudzích zmien. Skontroluj commit a obe titulky. Ranné vydania podliehajú pôvodnej kontrole GREEN.
-
-Už z titulku a prvej vety v oboch jazykoch musí byť jasné, kto čo práve potvrdil alebo zistil a kedy to zverejnil. Pri pokračovaní uveď konkrétnu zmenu pred staršou udalosťou. Pri každom staršom dátume pomenuj, čo označuje, napríklad obdobie dotknutých recenzií. Ak chýba doložená novinka, nič nepridávaj.
-
-Tlačidlo „Opýtať sa AI“ pripravuje otázku v jazyku stránky z verejného textu správy, dátumu a odkazov. Až kliknutím sa otvorí systémové zdieľanie alebo sa text skopíruje. Do otázky nepatria používateľské nastavenia ani súkromné zdroje.
-
-Čítanie priebežných správ nepridáva sledovanie ani úložisko. Text je v HTML, zdroj sa otvorí iba po kliknutí bez odovzdania referera. Ak si čitateľ zvolí režim offline, kópia titulky podlieha rovnakým pravidlám obnovy a vymazania ako zvyšok rozhrania.
+V pondelok prever piatok, sobotu a nedeľu osobitne vrátane oznámení zverejnených cez víkend. Každú udalosť spoj do jednej správy s posledným doloženým stavom k uzávierke. Samostatný Výber týždňa podľa uzávierok pondelok až nedeľa zostáva zachovaný.
 
 ### Ranné vydanie cez pripojený GitHub
 
