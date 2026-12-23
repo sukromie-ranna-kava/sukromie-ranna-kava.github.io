@@ -1,0 +1,13 @@
+{%- comment -%} Veľký dátum. Parametre: den (YYYY-MM-DD), jazyk (0 SK, 1 EN). Nedeľná uzávierka pokrýva piatok až nedeľu. {%- endcomment -%}
+{%- assign t = include.den | date: "%w" | plus: 0 -%}
+{%- assign m = include.den | date: "%-m" | minus: 1 -%}
+{%- if include.jazyk == 1 -%}
+{%- assign dni = "Friday to Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday" | split: "," -%}
+{%- assign mesiace = "January,February,March,April,May,June,July,August,September,October,November,December" | split: "," -%}
+{%- assign bodka = "" -%}
+{%- else -%}
+{%- assign dni = "piatok až nedeľa,pondelok,utorok,streda,štvrtok,piatok,sobota" | split: "," -%}
+{%- assign mesiace = "januára,februára,marca,apríla,mája,júna,júla,augusta,septembra,októbra,novembra,decembra" | split: "," -%}
+{%- assign bodka = "." -%}
+{%- endif -%}
+<time class="datum" datetime="{{ include.den }}">{{ dni[t] }} <b>{{ include.den | date: "%-d" }}{{ bodka }}</b> <span>{{ mesiace[m] }} {{ include.den | date: "%Y" }}</span></time>

@@ -1,0 +1,14 @@
+{%- comment -%} Dátum vydania slovom. Parametre: den, jazyk, rok (true pridá rok). Nedeľná uzávierka je rozsah piatok až nedeľa. {%- endcomment -%}
+{%- if include.jazyk == 1 -%}
+{%- assign mes = "January,February,March,April,May,June,July,August,September,October,November,December" | split: "," -%}{%- assign b = "" -%}
+{%- else -%}
+{%- assign mes = "januára,februára,marca,apríla,mája,júna,júla,augusta,septembra,októbra,novembra,decembra" | split: "," -%}{%- assign b = "." -%}
+{%- endif -%}
+{%- assign k = include.den | date: "%-m" | minus: 1 -%}
+{%- assign w = include.den | date: "%w" -%}
+{%- if w == "0" -%}
+{%- assign od = include.den | date: "%s" | minus: 129600 -%}
+{%- assign z = od | date: "%-m" | minus: 1 -%}
+{{ od | date: "%-d" }}{{ b }}{% if z != k %} {{ mes[z] }} – {% else %}–{% endif %}
+{%- endif -%}
+{{ include.den | date: "%-d" }}{{ b }}&nbsp;{{ mes[k] }}{% if include.rok %} {{ include.den | date: "%Y" }}{% endif %}

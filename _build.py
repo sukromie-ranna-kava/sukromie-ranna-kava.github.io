@@ -6,46 +6,84 @@ from urllib.parse import urlparse
 import sys
 sys.dont_write_bytecode=True
 from _format2 import FORMAT2_FROM,sections2,validate
-from PIL import Image,ImageDraw,ImageFont
+from itertools import combinations
+from PIL import Image,ImageDraw,ImageFont,ImageOps
 root=Path(__file__).resolve().parent
 os.chdir(root)
 def write(path,text):
  p=Path(path);p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text,encoding='utf8')
 def page(path,opt,body):
  write(path,'---\n'+yaml.safe_dump(opt,allow_unicode=True,sort_keys=False,width=9999)+'---\n'+body)
-def font(size,name='BarlowCondensed_700Bold'):
- return ImageFont.truetype('assets/fonts/'+name+'.ttf',size)
-def cup(im,x,y,s):
- d=ImageDraw.Draw(im);c='#0e1020';P=lambda *a:tuple((x if i%2==0 else y)+round(n*s/100) for i,n in enumerate(a));w=max(2,s//17)
- d.rounded_rectangle(P(0,0,99,99),s//5,fill='#74ffdd')
- d.arc(P(59,38,88,65),260,100,fill=c,width=w)
- d.rounded_rectangle(P(17,37,71,79),s//5,fill=c)
- d.rectangle(P(17,37,71,54),fill=c)
- d.line(P(14,85,78,85),fill=c,width=w)
- for n in [36,51]:d.line(P(n,28,n+4,15),fill=c,width=w)
+def font(size):
+ return ImageFont.truetype('assets/fonts/SpecialGothic-SemiBold.ttf',size)
+S=2 # kreslí sa dvojnásobne a zmenší, aby boli hrany hladké
+def small(im,path):
+ """Obmedzená paleta: karta má ako doteraz desiatky kB, nie stovky."""
+ im.quantize(colors=64,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE).save(path,optimize=True)
+def bezier(*p):
+ (a,b),(c,d),(e,f),(g,h)=p;out=[]
+ for i in range(49):
+  t=i/48;u=1-t;q=(u*u*u,3*u*u*t,3*u*t*t,t*t*t)
+  out.append((q[0]*a+q[1]*c+q[2]*e+q[3]*g,q[0]*b+q[1]*d+q[2]*f+q[3]*h))
+ return out
+def icon(path,size):
+ """Oko v žalúziách. Rovnaká kresba ako _includes/oko.html."""
+ k=size*4*.86/58;im=Image.new('RGB',(size*4,size*4),'#4a2918');d=ImageDraw.Draw(im)
+ P=lambda pts:[(size*2+(x-29)*k,size*2+(y-20)*k) for x,y in pts]
+ C=lambda x,y,r,c:d.ellipse([*P([(x-r,y-r)])[0],*P([(x+r,y+r)])[0]],fill=c)
+ for y,s in ((13,-17),(27,17)):
+  arc=P(bezier((1,y),(14,y+s),(44,y+s),(57,y)));d.line(arc,fill='#8ba3b7',width=round(4*k),joint='curve')
+ d.polygon(P(bezier((1,20),(14,3),(44,3),(57,20))+bezier((57,20),(44,37),(14,37),(1,20))),fill='#ffc71f')
+ C(29,20,10.5,'#ffffff');d.rectangle([*P([(37,18)])[0],*P([(45,22)])[0]],fill='#ffffff');C(29,20,7.5,'#4a2918')
+ small(im.resize((size,size),Image.LANCZOS),path)
+def curve(edge,mid):
+ """Oblúk lamely: výška edge na okrajoch, mid je riadiaci bod v strede."""
+ return [(x*S,(edge+2*(x/1200)*(1-x/1200)*(mid-edge))*S) for x in range(0,1201,10)]
+def shade(im,pts,top,bottom):
+ ys=[y for _,y in pts];y0,y1=int(min(ys)),int(max(ys))+1
+ mask=Image.new('L',im.size);ImageDraw.Draw(mask).polygon(pts,fill=255)
+ fill=ImageOps.colorize(Image.linear_gradient('L').resize((im.width,y1-y0)).point(lambda v:v//18*18),top,bottom)
+ im.paste(fill,(0,y0),mask.crop((0,y0,im.width,y1)))
 def card(path,ed,short,en=False):
- im=Image.new('RGB',(1200,630),'#0e1020');d=ImageDraw.Draw(im)
- cup(im,54,42,118)
- def fit(t,maxsize,width,name='BarlowCondensed_700Bold'):
-  for size in range(maxsize,17,-2):
-   f=font(size,name)
-   if f.getlength(t)<=width:return f
-  raise ValueError(t)
- d.text((1140,102),ed,anchor='rm',fill='#ff967b',font=fit(ed,68,900,'SpaceGrotesk_700Bold'))
- d.line((58,198,1142,198),fill='#536084',width=4)
- words=short.upper().split()
- pair=min([(' '.join(words[:i]),' '.join(words[i:])) for i in range(1,len(words)+1) if i==1 or len(words[i-1])>1],key=lambda a:max(font(100).getlength(t) for t in a))
- f=fit(max(pair,key=font(100).getlength),164,1070)
- for i,t in enumerate(pair):
-  d.text((54,305+172*i if pair[1] else 380),t,anchor='lm',fill=['#f2f4ff','#74ffdd'][i],font=f)
- Path(path).parent.mkdir(exist_ok=True,parents=True);im.save(path,optimize=True)
+ """Karta na zdieľanie: titulok v odchýlených žalúziách. Skladá sa sama pri každom vydaní."""
+ im=Image.new('RGB',(1200*S,630*S),'#ffc71f');d=ImageDraw.Draw(im)
+ light=ImageOps.colorize(Image.radial_gradient('L').resize((1500*S,800*S)).point(lambda v:v//12*12),'#ffffff','#ffd95c',blackpoint=120,whitepoint=235)
+ lens=curve(272,-120)+curve(307,699)[::-1]
+ mask=Image.new('L',im.size);ImageDraw.Draw(mask).polygon(lens,fill=255)
+ im.paste(light.crop((250*S,110*S,1450*S,740*S)),(0,0),mask)
+ ring=lambda x,y,r,**k:d.ellipse([(x-r)*S,(y-r)*S,(x+r)*S,(y+r)*S],**k)
+ d.rounded_rectangle([1060*S,268*S,1170*S,312*S],10*S,fill='#b7c9d7')
+ ring(948,290,152,fill='#a9becf');ring(948,290,144,fill='#e9eff3');ring(948,290,117,fill='#4a2918')
+ d.arc([843*S,185*S,1053*S,395*S],208,262,fill='#ffffff',width=13*S)
+ for i in range(5):
+  e=272-64*i;m=-120+4*i;up=215-64*i;um=-115.3+6*i
+  pts=curve(up,um)+curve(e,m)[::-1];shade(im,pts,'#dfe9f0','#a3b9ca')
+  d.line(curve(e-1,m-1),fill='#6f889c',width=(5 if i==0 else 3)*S);d.line(curve(up,um),fill='#fdeeb4',width=2*S)
+  e=307+64*i;m=699-4*i;lo=364+64*i;lm=694.3-6*i
+  pts=curve(e,m)+curve(lo,lm)[::-1];shade(im,pts,'#dfe9f0','#a3b9ca')
+  d.line(curve(e+1,m+1),fill='#f3f7fa',width=(5 if i==0 else 3)*S);d.line(curve(lo,lm),fill='#8ba3b7',width=2*S)
+ if short.isupper():short=short.capitalize()
+ words=re.sub(r'(?<!\w)([aikosuvzAIKOSUVZ]) ','\\1\u00a0',short).split(' ');best=None
+ for size in range(88,30,-2):
+  f=font(size*S)
+  splits=[short.split('\n')] if '\n' in short else [[' '.join(words[a:b]) for a,b in zip((0,)+cut,cut+(len(words),))] for n in (1,2,3) for cut in combinations(range(1,len(words)),n-1)]
+  for rows in splits:
+   w=max(map(f.getlength,rows))
+   if w<=600*S and len(rows)*size*1.04<=212 and (best is None or w<best[0]):best=(w,size,rows)
+  if best:break
+ if not best:raise ValueError('Dlhý titulok karty: '+short)
+ _,size,rows=best;f=font(size*S)
+ for i,row in enumerate(rows):d.text((176*S,(290+(i-(len(rows)-1)/2)*size*1.04)*S),row,anchor='lm',font=f,fill='#2c1810')
+ d.rectangle([0,564*S,1200*S,630*S],fill='#e9eff3');d.rectangle([0,564*S,1200*S,571*S],fill='#8ba3b7')
+ d.text((36*S,601*S),'Morning Privacy' if en else 'Súkromie k rannej káve',anchor='lm',font=font(28*S),fill='#2c1810')
+ d.text((1164*S,601*S),ed,anchor='rm',font=font(26*S),fill='#2c1810')
+ Path(path).parent.mkdir(exist_ok=True,parents=True);small(im.resize((1200,630),Image.LANCZOS),path)
 if __name__=='__main__':
  if not __debug__:raise RuntimeError('Validation requires Python without -O')
- for size in [180,192,512]:
-  im=Image.new('RGB',(size,size),'#0e1020');cup(im,size//8,size//8,3*size//4);im.save(f'assets/icon-{size}.png')
- card('assets/kontrast.png','Tomáš Mičo','Súkromie k rannej káve')
- card('assets/english.png','Tomáš Mičo','Morning Privacy')
- topics=json.loads(Path('assets/labels.json').read_text())
+ for size in [180,192,512]:icon(f'assets/icon-{size}.png',size)
+ card('assets/kontrast.png','Vyberá Tomáš Mičo','Správy pre DPO\nkaždé pracovné ráno')
+ card('assets/english.png','Picked by Tomáš Mičo','Privacy news,\nevery weekday morning',True)
+ topics=json.loads(Path('_data/labels.json').read_text())
  labels_en=json.loads(Path('_data/source_labels.json').read_text())
  from _archive import build
  cat=[]
@@ -116,7 +154,7 @@ if __name__=='__main__':
    assert datetime.fromisoformat(str(info['published_at']).replace('Z','+00:00')).tzinfo, 'published_at requires timezone'
   page('en/issues/'+day+'.md',dict(layout='english',english_issue=True,issue_date=day,edition=ed,title=title+' | Morning Privacy',questions=questions,description=perex,permalink=u,image='/assets/karty/en-'+day+'.png',other=info['permalink'],**({'published_at':info['published_at']} if info.get('published_at') else {})),'\n\n'.join(['# '+title,intro]+out)+'\n')
   if not Path('assets/karty/'+day+'.png').exists() or day==cat[0]['day']:card('assets/karty/'+day+'.png',info['edition'].replace('Vydanie za ',''),sk)
-  if not Path('assets/karty/en-'+day+'.png').exists() or day==cat[0]['day']:card('assets/karty/en-'+day+'.png',ed,en)
+  if not Path('assets/karty/en-'+day+'.png').exists() or day==cat[0]['day']:card('assets/karty/en-'+day+'.png',ed,en,True)
  assert len({x['week'] for x in cat if x.get('quiz')})==sum('quiz' in x for x in cat), 'Multiple cases for a single week'
  byid={x['day']+'#'+str(x['n']):x for x in cat}
  for x in cat:

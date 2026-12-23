@@ -1,0 +1,8 @@
+{%- comment -%} Slovenská sadzba: jednopísmenové slovo nezostane na konci riadka, „e-mail“ sa nerozdelí. Parameter text. {%- endcomment -%}
+{%- assign x = include.text -%}
+{%- assign male = "a,i,k,o,s,u,v,z,A,I,K,O,S,U,V,Z" | split: "," -%}
+{%- for m in male -%}
+{%- assign bez = " " | append: m | append: " " -%}{%- assign so = " " | append: m | append: "&nbsp;" -%}
+{%- assign x = x | replace: bez, so -%}
+{%- endfor -%}
+{{ x }}

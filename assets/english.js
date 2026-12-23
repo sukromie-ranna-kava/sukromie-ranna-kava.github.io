@@ -10,12 +10,6 @@
  const heading=$('h1 a')||$('h1');
  if(!heading)return;
  const title=heading.textContent.trim();
- let cut=title.indexOf(',')+1;
- if(!cut)cut=title.indexOf(' ',Math.floor(title.length*.45));
- if(cut>0 && cut<title.length-3){
-   const tail=document.createElement('span');tail.textContent=title.slice(cut).trim();
-   heading.replaceChildren(title.slice(0,cut)+' ',tail);
- }
  const stories=$('.stories');
  if(!stories)return;
  function el(tag,css='',text=''){

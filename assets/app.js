@@ -1,8 +1,8 @@
 (()=>{
  const en=document.documentElement.lang==='en';
- document.querySelectorAll('.menu a').forEach(a=>{if(a.pathname===location.pathname)a.setAttribute('aria-current','page')});
- const keys=['kava-mode','coffee:marks','coffee:prefs','coffee:seen','coffee:reader'];
- try{const old=localStorage.getItem('coffee:seen');if(old&&JSON.parse(old)?.enabled!==true)localStorage.removeItem('coffee:seen')}catch{}
+ const keys=['kava-mode','coffee:marks','coffee:reader'];
+ // Voľby zrušených funkcií titulky v prehliadači nenechávame.
+ try{for(const k of ['coffee:prefs','coffee:seen'])localStorage.removeItem(k)}catch{}
  addEventListener('storage',e=>{if(e.key===null||keys.includes(e.key))location.reload()});
  addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
  const btn=document.getElementById('install');
