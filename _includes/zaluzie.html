@@ -1,0 +1,118 @@
+{%- comment -%}
+Titulka: žalúzie najnovšieho vydania. Skladá sa pri zostavení webu, bez skriptu.
+Parameter jazyk: 0 slovenčina, 1 angličtina. Denne sa tu nič nemení.
+{%- endcomment -%}
+{%- assign j = include.jazyk -%}
+{%- if j == 1 -%}
+{%- assign vydania = site.pages | where: "english_issue", true | sort: "issue_date" | reverse -%}
+{%- else -%}
+{%- assign vydania = site.pages | where: "issue", true | sort: "issue_date" | reverse -%}
+{%- endif -%}
+{%- assign v = vydania | first -%}
+{%- assign kluc = v.issue_date | append: "" -%}
+{%- assign spravy = site.data.editions[kluc].rows -%}
+{%- assign casti = v.content | markdownify | split: "<h3" -%}
+{%- comment -%} Hlavná správa (pick 1) je hore a otvorená, ostatné idú v poradí vydania. {%- endcomment -%}
+{%- assign hlavna = 1 -%}
+{%- for s in spravy -%}{%- if s.pick == 1 -%}{%- assign hlavna = s.n -%}{%- endif -%}{%- endfor -%}
+{%- assign poradie = hlavna | append: "" -%}
+{%- for s in spravy -%}{%- unless s.n == hlavna -%}{%- assign poradie = poradie | append: "," | append: s.n -%}{%- endunless -%}{%- endfor -%}
+{%- assign poradie = poradie | split: "," -%}
+<main id="obsah" class="uvod">
+<section class="okno" aria-label="{% if j == 1 %}Issue of{% else %}Vydanie z{% endif %} {% include den.html den=kluc jazyk=j rok=true %}">
+<h1 class="lista">{% if j == 1 %}European privacy news, every weekday morning{% else %}Výber zo sveta ochrany osobných údajov, každé pracovné ráno{% endif %}</h1>
+{% for p in poradie -%}
+{%- assign n = p | plus: 0 -%}{%- assign i = n | minus: 1 -%}
+{%- assign s = spravy[i] -%}
+{%- assign cast = casti[n] | split: "</h3>" -%}
+{%- assign telo = cast[1] | split: "<h2" | first | strip -%}
+{%- assign kde = "" -%}
+{%- for k in s.c limit: 2 -%}
+{%- assign meno = site.data.labels.country[k][j] | default: k -%}
+{%- if k == "EU" -%}{%- if j == 1 -%}{%- assign meno = "EU" -%}{%- else -%}{%- assign meno = "EÚ" -%}{%- endif -%}{%- endif -%}
+{%- unless forloop.first -%}{%- assign kde = kde | append: ", " -%}{%- endunless -%}
+{%- assign kde = kde | append: meno -%}
+{%- endfor -%}
+{%- if s.c.size > 2 -%}{%- if j == 1 -%}{%- assign kde = kde | append: " and others" -%}{%- else -%}{%- assign kde = kde | append: " a ďalšie" -%}{%- endif -%}{%- endif -%}
+{%- assign druh = "krátko,in brief" -%}
+{%- if s.k == 0 or s.type == "breach" -%}{%- assign druh = "únik,breach" -%}
+{%- elsif s.k == 1 or s.type == "decision" -%}{%- assign druh = "rozhodnutie,decision" -%}
+{%- elsif s.k == 3 -%}{%- assign druh = "na záver,last thing" -%}
+{%- elsif s.k == 2 -%}
+{%- case s.doc -%}
+{%- when "legislation" -%}{%- assign druh = "predpis,legislation" -%}
+{%- when "proposal" -%}{%- assign druh = "návrh,proposal" -%}
+{%- when "consultation" -%}{%- assign druh = "konzultácia,consultation" -%}
+{%- when "opinion" -%}{%- assign druh = "stanovisko,opinion" -%}
+{%- else -%}{%- assign druh = "usmernenie,guidance" -%}
+{%- endcase -%}
+{%- endif -%}
+{%- assign druh = druh | split: "," -%}
+{%- assign titulok = s.h[j] | escape | replace: "e-mail", "<span class='spolu'>e-mail</span>" -%}
+{%- if j == 0 -%}
+{%- capture titulok -%}{%- include medzery.html text=titulok -%}{%- endcapture -%}
+{%- capture telo -%}{%- include medzery.html text=telo -%}{%- endcapture -%}
+{%- endif -%}
+<details class="l"{% if forloop.first %} open{% endif %}>
+<summary><h2><span class="kde">{{ kde }}</span> <span class="co">{{ titulok }}</span> <span class="druh">{{ druh[j] }}</span></h2></summary>
+<div{% unless s.k == 4 %} class="dlha"{% endunless %}>
+{{ telo }}
+</div>
+</details>
+{% endfor -%}
+</section>
+<aside class="stena">
+<div class="kedy">
+{% include datum.html den=kluc jazyk=j %}
+{% assign pocet = spravy.size -%}
+{%- if j == 1 -%}
+{%- assign slova = "No,One,Two,Three,Four,Five,Six,Seven,Eight,Nine,Ten,Eleven,Twelve,Thirteen,Fourteen,Fifteen" | split: "," -%}
+<p>{{ slova[pocet] | default: pocet }} {% if pocet == 1 %}story{% else %}stories{% endif %}. You’ll finish before your coffee gets cold.</p>
+{%- else -%}
+{%- assign slova = "Žiadna,Jedna,Dve,Tri,Štyri,Päť,Šesť,Sedem,Osem,Deväť,Desať,Jedenásť,Dvanásť,Trinásť,Štrnásť,Pätnásť" | split: "," -%}
+<p>{{ slova[pocet] | default: pocet }} {% if pocet == 1 %}správa{% elsif pocet > 1 and pocet < 5 %}správy{% else %}správ{% endif %}. Prečítaš ich, kým káva vychladne.</p>
+{%- endif %}
+</div>
+<a class="snurka" href="{{ v.url | relative_url }}"><span>{% if j == 1 %}Full issue{% else %}Celé vydanie{% endif %}</span><svg aria-hidden="true" width="34" height="560" viewBox="0 0 34 560" fill="none"><path d="M12 0v506M22 0v506" stroke="#f3f7fa" stroke-width="2.5"/><path d="M6 504h22l5 38a16 16 0 0 1-32 0z" fill="#ffc71f"/><path d="M6 504h22l1 7H5z" fill="#c4920a"/></svg></a>
+<svg class="salka" aria-hidden="true" viewBox="0 0 250 172"><defs><clipPath id="telo"><path d="M22 14h158c0 72-22 122-56 134H78C44 136 22 86 22 14z"/></clipPath></defs><path d="M176 36c52-8 62 60-22 70" fill="none" stroke="#b7c9d7" stroke-width="14"/><g clip-path="url(#telo)"><path d="M0 0h220v160H0z" fill="#b7c9d7"/><path d="M0 24h220v15H0zM0 55h220v15H0zM0 86h220v15H0zM0 117h220v15H0z" fill="#ffc71f"/><path d="M130 0h90v160h-90z" fill="#4a2918" opacity=".14"/></g><path d="M0 148h204l-18 24H18z" fill="#f3f7fa"/></svg>
+</aside>
+</main>
+{%- comment -%} Najbližší termín s dosahom v celej EÚ (scope eu), bez zasadnutí. Počíta sa pri zostavení webu. {%- endcomment -%}
+{%- assign dnes = site.time | date: "%Y-%m-%d" -%}
+{%- assign terminy = site.data.calendar | sort: "day" -%}
+{%- assign termin = nil -%}
+{%- for x in terminy -%}
+{%- if x.day >= dnes and x.scope == "eu" and x.kind != "meeting" -%}{%- assign termin = x -%}{%- break -%}{%- endif -%}
+{%- endfor -%}
+{%- if termin -%}
+{%- assign veta = termin.text[j] | split: " · " -%}
+{%- assign m = termin.day | date: "%-m" | minus: 1 -%}
+<section class="termin" aria-label="{% if j == 1 %}Next date{% else %}Najbližší termín{% endif %}">
+{% if j == 1 -%}
+{%- assign mesiace = "January,February,March,April,May,June,July,August,September,October,November,December" | split: "," -%}
+<p class="den">{% case termin.kind %}{% when "effect", "application" %}From {% when "deadline", "consultation", "reminder" %}By {% endcase %}{{ termin.day | date: "%-d" }}&nbsp;{{ mesiace[m] }}</p>
+{%- else -%}
+{%- assign mesiace = "januára,februára,marca,apríla,mája,júna,júla,augusta,septembra,októbra,novembra,decembra" | split: "," -%}
+<p class="den">{% case termin.kind %}{% when "effect", "application" %}Od {% when "deadline", "consultation", "reminder" %}Do {% endcase %}{{ termin.day | date: "%-d" }}.&nbsp;{{ mesiace[m] }}</p>
+{%- endif %}
+<p><b>{{ veta[0] | escape }}.</b> {{ veta[1] | escape }}</p>
+<a href="{% if j == 1 %}/en/calendar/">All dates{% else %}/kalendar/">Všetky termíny{% endif %}</a>
+</section>
+{%- endif %}
+<section class="starsie" aria-labelledby="archiv">
+<h2 id="archiv">{% if j == 1 %}Previous issues{% else %}Staršie vydania{% endif %}</h2>
+<div class="svetlo"><ul>
+{% for x in vydania offset: 1 limit: 5 -%}
+<li><a href="{{ x.url | relative_url }}"><time datetime="{{ x.issue_date }}">{% include den.html den=x.issue_date jazyk=j %}</time> <span>{{ x.title | split: ' | ' | first | escape | replace: "e-mail", "<span class='spolu'>e-mail</span>" }}</span></a></li>
+{% endfor -%}
+</ul>
+<svg class="tien" aria-hidden="true" viewBox="0 0 380 300" fill="#4a2918"><path d="M20 20h230c0 120-32 196-80 216h-70C52 216 20 140 20 20z"/><path d="M242 56c86-14 104 98-34 116" fill="none" stroke="#4a2918" stroke-width="24"/><path d="M0 230h270l-30 40H30z"/></svg></div>
+{% if vydania.size > 6 -%}
+<details class="vsetky"><summary>{% if j == 1 %}All issues{% else %}Všetky vydania{% endif %}</summary>
+<ul>
+{% for x in vydania offset: 6 -%}
+<li><a href="{{ x.url | relative_url }}"><time datetime="{{ x.issue_date }}">{% include den.html den=x.issue_date jazyk=j rok=true %}</time> <span>{{ x.title | split: ' | ' | first | escape | replace: "e-mail", "<span class='spolu'>e-mail</span>" }}</span></a></li>
+{% endfor -%}
+</ul></details>
+{%- endif %}
+</section>

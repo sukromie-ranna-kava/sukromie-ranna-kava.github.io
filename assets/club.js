@@ -10,26 +10,25 @@ const key=x=>x.day+'#'+x.n;
 const get=async n=>{const r=await fetch('/assets/'+n+'.json');if(!r.ok)throw Error(n);return r.json()};
 const show=txt=>{const a=el('div','toast',txt);a.setAttribute('role','status');document.body.append(a);setTimeout(()=>a.remove(),3600)};
 if($('.privacy'))return;
-let data,labels,navIndex,detail,allCountries;
+let data,labels,navIndex,detail;
 async function load(){
  const template=$('#edition-data');
  if(template){
   detail=JSON.parse(template.content.textContent);
   navIndex=await get('navigation');
-  allCountries=Object.values(navIndex).flatMap(d=>d.countries);
   const day=detail.items[0].day;
   const cases=new Set(detail.items.map(x=>x.case).filter(Boolean));
   const later=Object.keys(navIndex).filter(d=>d>day).sort().reverse().flatMap(d=>navIndex[d].updates.filter(x=>cases.has(x.case)));
   return [...later,...detail.items,...detail.context].sort((a,b)=>b.day.localeCompare(a.day)||a.n-b.n)
  }
- if($('.feature')||$('#radar')){
+ if($('#radar')){
   const index=await get('overview');
   return Object.values(index).flatMap(part=>{
    const extras=new Map(part.extra.map(x=>[x.n,x]));
    return part.items.map(x=>Object.assign(x,extras.get(x.n)))
   })
  }
- if($('#calendar')||$('.about')){const index=await get('navigation');allCountries=Object.values(index).flatMap(d=>d.countries);return []}
+ if($('#calendar'))return [];
  return get('catalog')
 }
 try{[data,labels]=await Promise.all([load(),get('labels')])}catch{
@@ -38,7 +37,7 @@ try{[data,labels]=await Promise.all([load(),get('labels')])}catch{
 if($(".hub .panel")){$(".hub .panel").replaceChildren();$(".hub .panel").removeAttribute("aria-live")}
 const read=k=>{try{return JSON.parse(localStorage.getItem('coffee:'+k))||{}}catch{return {}}};
 const write=(k,v)=>{try{if(Object.keys(v).length)localStorage.setItem('coffee:'+k,JSON.stringify(v));else localStorage.removeItem('coffee:'+k)}catch{show(T('Úložisko je nedostupné. Zmena platí iba na tejto stránke.','Storage unavailable. Changes only apply to this page.'))}};
-let prefs=read('prefs'),marks=read('marks');
+let marks=read('marks');
 const has=x=>Object.hasOwn(marks,key(x));
 const kind=x=>x.k===4?({breach:0,decision:1,reading:2})[x.type]:x.k;
 const scope=x=>x.scope==='home'?T('Doma','Slovakia / Czechia'):x.scope==='eu'?T('EÚ','EU'):'';
@@ -82,35 +81,6 @@ function line(x,extra='',compact=false){
  item.append(side,bookmark(x,compact));return item
 }
 const sectors={public:['Verejná správa','Public sector'],education:['Školstvo','Education'],tech:['Technológie','Technology'],energy:['Energie a voda','Utilities'],gaming:['Hazard','Gambling'],media:['Médiá a sociálne siete','Media and social networks'],industry:['Priemysel','Industry'],chat:['Komunikácia','Communications'],housing:['Nehnuteľnosti','Real estate'],health:['Zdravotníctvo','Health'],finance:['Financie','Finance'],travel:['Cestovanie','Travel'],shopping:['Obchod','Retail'],work:['Pracovisko','Workplace']};
-function score(x){
- return x.c.filter(c=>prefs.country?.includes(c)).length*3+x.t.filter(t=>prefs.topic?.includes(t)).length*2+(prefs.fine&&x.fine?5:0)+(prefs.sector&&x.sector===prefs.sector?4:0)
-}
-function mine(){
- const d=dialog(T('Moja ranná káva','My morning coffee'));
- d.append(el('p','muted',T('Na úvodnej stránke uprednostním zhodné správy. Tvoj výber zostáva v tomto prehliadači.','Matching stories appear first on the home page. Your preferences stay in this browser.')));
- const form=el('form');d.append(form);
- const select=el('select');select.add(new Option(T('Všetky odvetvia','All sectors'),''));
- for(const [k,v] of Object.entries(sectors))select.add(new Option(v[L],k));
- select.value=prefs.sector||'';select.setAttribute('aria-label',T('Odvetvie','Sector'));form.append(select);
- function group(name,title,keys){
- const box=el('fieldset','chips');box.append(el('legend','',title));
- for(const k of keys){const v=el('label'),c=el('input');c.type='checkbox';c.name=name;c.value=k;c.checked=!!prefs[name]?.includes(k);v.append(c,document.createTextNode(label(name,k)));box.append(v)}
- form.append(box)
- }
- group('topic',T('Témy','Topics'),Object.keys(labels.topic));
- group('country',T('Krajiny a regióny','Countries and regions'),[...new Set(allCountries||data.flatMap(x=>x.c))].sort((a,b)=>label('country',a).localeCompare(label('country',b))));
- const l=el('label','tick'),c=el('input');c.type='checkbox';c.checked=!!prefs.fine;l.append(c,document.createTextNode(T('Zahrnúť aj správy o pokutách','Include fines')));form.append(l);
- const ok=el('button','',T('Použiť výber','Apply'));form.append(ok,button(T('Vymazať voľby','Clear preferences'),()=>finish({})));
- function finish(p){prefs=p;write('prefs',p);d.close();personal();if(!$('.feature'))show(T('Výber sa zobrazí na úvodnej stránke.','See your selection on the home page.'))}
- form.onsubmit=e=>{e.preventDefault();const fd=new FormData(form);finish({country:fd.getAll('country'),topic:fd.getAll('topic'),fine:c.checked,sector:select.value})}
-}
-const pref=$('#personal');pref.hidden=false;pref.onclick=mine;
-function personal(){
- $('#mine')?.remove();if(!$('.feature'))return;
- const picks=data.filter(x=>!x.archive&&score(x)).sort((a,b)=>b.day.localeCompare(a.day)||score(b)-score(a)||b.r-a.r).slice(0,5);
- if(!picks.length)return;
- const sec=el('section');sec.id='mine';sec.append(el('h2','',T('Pre teba','For you')),...picks.map(x=>line(x)));($('.catchup')||$('.feature')).after(sec)
-}
 function comparison(node,x){
  if(x.note){const note=el('aside','editor');note.append(el('strong','',T('Tomášova poznámka · osobný názor','Tomáš’s note · personal view')),el('p','',x.note[L]));node.append(note)}
  if(!x.compare)return;
@@ -119,61 +89,6 @@ function comparison(node,x){
  for(const a of [x,y]){const bar=el('div','bar');bar.append(el('strong','',fmt(a.day)));a.src.forEach((v,i)=>bar.append(link((i+1)+' · '+new URL(v).hostname,v)));box.append(bar)}
  node.append(box)
 }
-function quick(x){return x.quick?.[L]||x.h[L]}
-function home(){
- const f=$('.feature');if(!f)return
- const latest=data[0].day,top=data.filter(x=>x.day===latest&&x.pick).sort((x,y)=>x.pick-y.pick);
- if(!top.length)return;
- const list=el('section','minute');list.append(el('h2','',T('Mám iba minútu','One minute to spare')));
- for(const x of top){const a=link(quick(x),url(x));a.prepend(el('small','',String(x.pick).padStart(2,'0')));list.append(a)}
- f.after(list);
- const catchup=el('details','catchup'),bar=el('div','bar'),date=el('input'),group=el('div');
- date.type='date';date.max=latest;date.setAttribute('aria-label',T('Od dátumu','From date'));
- const savedDay=read('seen'),prev=savedDay.enabled===true?savedDay.day:null;
- const remember=el('input'),label=el('label');remember.type='checkbox';remember.id='remember';remember.checked=!!prev;
- label.append(remember,T(' Zapamätať si dátum najnovšieho vydania pri návšteve úvodu',' Remember the latest issue date when I visit the home page'));
- remember.onchange=()=>{write('seen',remember.checked?{enabled:true,day:latest}:{});if(!remember.checked)location.reload()};
- function showSince(day,strict=false){
-  group.replaceChildren();
-  const items=data.filter(x=>!x.archive&&(strict?x.day>day:x.day>=day)).sort((a,b)=>b.day.localeCompare(a.day)||(a.pick||9)-(b.pick||9));
-  group.append(el('p','muted',T('Počet správ podľa dátumu vydania','Stories by edition date')+' · '+items.length));
-  for(const x of items)group.append(line(x))
- }
- function recent(days){date.value=new Date(Date.parse(latest)-(days-1)*86400000).toISOString().slice(0,10);showSince(date.value)}
- date.onchange=()=>{if(date.value&&date.validity.valid)showSince(date.value)}
- const last=()=>{date.value='';showSince(prev,true)};
- if(prev)bar.append(button(T('Od návštevy po vydaní ','Since issue ')+fmt(prev),last))
- bar.append(button(T('3 dni','3 days'),()=>recent(3)),button(T('7 dní','7 days'),()=>recent(7)),date);
- catchup.append(el('summary','',T('Čo som zmeškal?','What did I miss?')),bar,el('p','muted',T('Dni počítame od posledného vydania. Uloženie dátumu je voliteľné.','Periods end with the latest edition. Saving the date is optional.')),group);
- catchup.ontoggle=()=>{if(catchup.open&&!group.childElementCount)prev?last():recent(7)};
- catchup.append(label);list.after(catchup);if(prev&&latest>prev)write('seen',{enabled:true,day:latest});
- const later=el('section','followup');later.append(el('h2','',T('Čo bolo ďalej?','What happened next?')));
- const done=new Set()
- const caseRows=new Map();
- for(const x of data)if(x.case&&x.events){if(!caseRows.has(x.case))caseRows.set(x.case,[]);caseRows.get(x.case).push(x)}
- for(const group of caseRows.values()){
- const x=group[0],ev=group.flatMap(y=>y.events).sort((a,b)=>a[0].localeCompare(b[0]));
- if(ev.length<2||(group.length===1&&ev.length<3))continue;
- done.add(x.case);const r=line(x);
- r.firstChild.append(el('p','',fmt(ev.at(-1)[0])+' · '+ev.at(-1)[2+L]),historyFor(x));later.append(r);
- if(done.size===3)break}
- if(done.size)catchup.after(later);
- const q=data.find(y=>y.quiz);if(q){const t=el('aside','editor');t.append(el('strong','',T('Rozhodli by ste rovnako?','Would you decide the same way?')),el('p','',q.quiz[2][L]),link(T('Zvážiť možnosti →','Consider the options →'),T('/kviz/','/en/quiz/')));(done.size?later:catchup).after(t)}
- const block=el('section','weekdesk');
- const chosen=data.find(x=>x.weekly);
- if(chosen){
- const group=el('div');group.append(link(T('Výber týždňa','Weekly picks')+' · '+fmt(chosen.week)+' – '+fmt(chosen.day),T('/tyzden/','/en/week/')+'#week='+chosen.week));
- for(const [ref] of chosen.weekly){const x=data.find(y=>key(y)===ref);if(x)group.append(link(x.h[L],url(x)))}
- block.append(group)
- }
- const recentItems=data.filter(x=>!x.archive&&x.day>=new Date(Date.parse(latest)-6*86400000).toISOString().slice(0,10));
- const radar=el('div'),num=k=>recentItems.filter(x=>kind(x)===k).length;
- radar.append(link(T('Radar za 7 dní','7-day radar'),T('/radar/','/en/radar/')+'#7'),el('p','muted',T('Vydania do ','Issues through ')+fmt(latest)));
- for(const [label,count] of [[T('Všetky správy','All stories'),recentItems.length],[T('Incidenty','Incidents'),num(0)],[T('Rozhodnutia','Decisions'),num(1)]]){
- const row=el('div','metric',label);row.append(el('strong','',String(count)));radar.append(row)}
- block.append(radar);$('.intro').before(block)
-}
-home();personal();document.dispatchEvent(new Event('coffee-home'));
 function download(filename,body,type){
  const u=URL.createObjectURL(new Blob([body],{type})),a=link('',u);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)
 }
@@ -416,5 +331,5 @@ function issue(){
  const preference=read('reader').mode;
  setMode(location.hash?1:[0,1,2].includes(preference)?preference:matchMedia('(max-width:700px)').matches?0:1);addEventListener('hashchange',()=>{if(mode===0&&location.hash)setMode(1)})
 }
-if($('.stories')){issue();const lang=$('.menu .lang');if(lang){const orig=lang.href;function sync(){const i=[...document.querySelectorAll('article h3')].findIndex(h=>h.id===decodeURIComponent(location.hash.slice(1)));lang.href=orig+(i>=0?'#story-'+(i+1):'')}sync();addEventListener('hashchange',sync)}}
+if($('.stories')){issue();const langs=[...document.querySelectorAll('.lang')];if(langs.length){const orig=langs[0].href;function sync(){const i=[...document.querySelectorAll('article h3')].findIndex(h=>h.id===decodeURIComponent(location.hash.slice(1)));for(const a of langs)a.href=orig+(i>=0?'#story-'+(i+1):'')}sync();addEventListener('hashchange',sync)}}
 })();

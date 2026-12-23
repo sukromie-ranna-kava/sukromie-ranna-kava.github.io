@@ -43,12 +43,17 @@ def test_catalogue():
  print(len(parts),'issues',len(rows),'stories')
 def test_dates():
  seen=set()
- for e in json.loads(Path('assets/calendar-seed.json').read_text()):
+ for e in json.loads(Path('_data/calendar.json').read_text()):
   require(e['src'].startswith('https://') and len(e['text'])==2 and all(e['text']),'invalid calendar text')
   require(e['scope'] in ['home','eu','other'],'calendar scope')
   if e['day']:require(date.fromisoformat(e['day'])<=date.fromisoformat(e.get('end',e['day'])),'reversed dates')
   date.fromisoformat(e['checked'])
   k=(e['day'],e['kind'],e['src'],e['text'][0])
   require(k not in seen,'duplicate date');seen.add(k)
+def test_home():
+ # Titulka ostáva statická: bez skriptov a bez inline štýlov.
+ for name in ('index.html','en/index.html',*map(str,Path('_includes').glob('*.html'))):
+  text=Path(name).read_text().lower()
+  require(not any(bad in text for bad in ('<script',' style=',' onclick','javascript:','<iframe','<form')),'home page must stay static: '+name)
 if __name__=='__main__':
- test_scope();test_catalogue();test_dates();print('Regression checks passed')
+ test_scope();test_catalogue();test_dates();test_home();print('Regression checks passed')

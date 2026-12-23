@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="sk">
+<html lang="sk"{% if page.zaluzie %} data-mode="light"{% endif %}>
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'">
+  {% if page.zaluzie %}<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  {% else %}<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'">{% endif %}
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {%- assign title = page.title | default: site.title -%}
@@ -33,36 +34,50 @@
   <meta property="og:url" content="{{ page.url | absolute_url }}">
   <meta property="og:image" content="{{ cover | absolute_url }}">
   <meta property="og:image:alt" content="{{ title | escape }}">
+  <link rel="preload" href="/assets/fonts/SpecialGothic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icon-180.png">
+  <link rel="icon" href="/assets/icon-192.png">
+  <meta name="theme-color" content="#e9eff3">
+  {%- unless page.zaluzie %}
+  <link rel="stylesheet" href="/assets/club.css">
   <script src="/assets/theme.js"></script>
   <script defer src="{{ '/assets/kava.js' | relative_url }}"></script>
-<link rel="manifest" href="/app.webmanifest">
-<link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="icon" href="/assets/icon-192.png">
-<meta name="theme-color" content="#0e1020">
-<script defer src="/assets/app.js"></script>
-<link rel="stylesheet" href="/assets/club.css">
-<script defer src="/assets/club.js"></script>
+  <script defer src="/assets/app.js"></script>
+  <script defer src="/assets/club.js"></script>
+  {%- endunless %}
 </head>
 <body>
 <a class="skip" href="#obsah">Preskočiť na obsah</a>
 <header>
-  <a class="brand" href="{{ '/' | relative_url }}"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 14h25v5q0 12-12 12T4 19Z M29 16q11-2 7 6-2 3-8 3M2 35h31M12 10c4-3-4-4 0-8m8 8c4-3-4-4 0-8"/></svg>{{ site.title | escape }}</a>
-  <div class="tools"><button hidden id="personal">Moja káva</button><select id="theme" hidden aria-label="Farebný režim"><option value="auto">Podľa systému</option><option value="light">Svetlý</option><option value="dark">Tmavý</option></select></div>
+<a class="brand" href="/">{% include oko.html %}<span>Súkromie k&nbsp;rannej káve</span></a>
+{% capture ponuka %}<a href="/#archiv"{% if page.issue %} aria-current="true"{% endif %}>Vydania</a><a href="/rozhodnutia/"{% if page.url == "/rozhodnutia/" %} aria-current="page"{% endif %}>Rozhodnutia</a><a href="/uniky/"{% if page.url == "/uniky/" %} aria-current="page"{% endif %}>Úniky</a><a href="/kalendar/"{% if page.url == "/kalendar/" %} aria-current="page"{% endif %}>Termíny</a><a href="/archiv/"{% if page.url == "/archiv/" %} aria-current="page"{% endif %}>Hľadať</a><a class="lang" href="{% if page.issue %}/en/issues/{{ page.issue_date }}/{% else %}{{ page.other | default: '/en/' }}{% endif %}" lang="en">English</a>{% endcapture -%}
+<nav class="menu" aria-label="Hlavná ponuka">{{ ponuka }}</nav>
+<details class="menu-m"><summary>Menu</summary><nav aria-label="Hlavná ponuka">{{ ponuka }}</nav></details>
 </header>
-<nav class="menu" aria-label="Hlavná ponuka"><a href="/#archiv">Vydania</a><a href="/uniky/">Úniky</a><a href="/rozhodnutia/">Rozhodnutia</a><a href="/kalendar/">Kalendár</a><a href="/archiv/">Hľadať</a><a class="lang" href="{% if page.issue %}/en/issues/{{ page.issue_date }}/{% else %}{{ page.other | default: '/en/' }}{% endif %}" lang="en">English</a></nav>
 {% if page.issue %}
-<nav><a href="{{ '/' | relative_url }}#archiv">← Všetky vydania</a><time datetime="{{ page.issue_date }}">{{ page.edition | escape }}</time></nav>
+<div class="vydanie">
+<nav class="stena" aria-label="Vydanie"><div class="kedy">{% include datum.html den=page.issue_date jazyk=0 %}<a href="/#archiv">Všetky vydania</a></div></nav>
 <main id="obsah" class="issue">
-<div class="stories">{{ content }}</div>
+<div class="stories">{% assign telo = content | replace: '>📜 ', '>' | replace: '>⚖️ ', '>' | replace: '>🔓 ', '>' | replace: '>⚡ ', '>' | replace: '>🔍 ', '>' | replace: '>📚 ', '>' %}{% include medzery.html text=telo %}</div>
 {% assign edition_key = page.issue_date | append: "" %}
 {% assign detail = site.data.editions[edition_key].display %}
 {% if detail %}<template id="edition-data">{{ detail | jsonify | escape }}</template>{% endif %}
 <template id="questions">{% for entry in page.questions %}<p data-topic="{{ entry[0] | escape }}">{{ entry[1] | escape }}</p>{% endfor %}</template>
 </main>
+</div>
+<aside class="follow"><strong>Dáme si kávu aj zajtra?</strong> <span>Nové vydanie každý pracovný deň.</span> <a href="/feed.xml">Odoberať cez RSS</a></aside>
+{% elsif page.zaluzie %}
+{{ content }}
 {% else %}
-<main id="obsah">{{ content }}</main>
+<main id="obsah" class="list">{{ content }}</main>
 {% endif %}
-{% if page.issue %}<aside class="follow"><strong>Dáme si kávu aj zajtra?</strong><span>Nové vydanie každý pracovný deň.</span><a href="{{ '/feed.xml' | relative_url }}">Odoberať cez RSS</a></aside>{% endif %}
-<footer><a href="/tyzden/">Výber týždňa</a><a href="/radar/">Radar</a><a href="/kviz/">Ako by ste rozhodli?</a><a href="/ulozene/">Uložené</a><a href="/o-projekte/">Ako vzniká Káva</a><a href="https://github.com/sukromie-ranna-kava/sukromie-ranna-kava.github.io" rel="noreferrer">Zdrojový kód ↗</a><button id="install" hidden>Nainštalovať</button><a href="{{ site.linkedin }}" rel="noreferrer">Tomáš Mičo · LinkedIn ↗</a><a href="{{ '/sukromie/' | relative_url }}">Súkromie a offline režim</a><a href="{{ '/feed.xml' | relative_url }}">RSS</a><a href="{{ '/' | relative_url }}#archiv">Archív vydaní</a><a href="#obsah">Späť hore ↑</a></footer>
+<footer>
+<p>Bez účtu, bez analytiky a bez vlastných cookies.</p>
+<nav aria-label="Ďalšie stránky"><a href="/tyzden/">Výber týždňa</a><a href="/radar/">Radar</a><a href="/kviz/">Rozhodli by ste rovnako?</a><a href="/ulozene/">Uložené</a><a href="/o-projekte/">Ako vzniká Káva</a><a href="/sukromie/">Súkromie a offline režim</a><a href="/feed.xml">RSS</a><a href="{{ site.linkedin }}" rel="noreferrer">LinkedIn</a><a href="https://github.com/sukromie-ranna-kava/sukromie-ranna-kava.github.io" rel="noreferrer">Zdrojový kód</a></nav>
+{%- unless page.zaluzie %}
+<div class="tools"><button hidden id="install">Nainštalovať</button><select id="theme" hidden aria-label="Farebný režim"><option value="auto">Podľa systému</option><option value="light">Svetlý</option><option value="dark">Tmavý</option></select></div>
+{%- endunless %}
+</footer>
 </body></html>
