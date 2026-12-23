@@ -81,8 +81,8 @@ def card(path,ed,short,en=False):
 if __name__=='__main__':
  if not __debug__:raise RuntimeError('Validation requires Python without -O')
  for size in [180,192,512]:icon(f'assets/icon-{size}.png',size)
- card('assets/kontrast.png','Vyberá Tomáš Mičo','Správy pre DPO\nkaždé pracovné ráno')
- card('assets/english.png','Picked by Tomáš Mičo','Privacy news,\nevery weekday morning',True)
+ card('assets/kontrast.png','','Správy pre DPO\nkaždé pracovné ráno')
+ card('assets/english.png','','Privacy news,\nevery weekday morning',True)
  topics=json.loads(Path('_data/labels.json').read_text())
  labels_en=json.loads(Path('_data/source_labels.json').read_text())
  from _archive import build

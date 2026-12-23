@@ -68,11 +68,9 @@ Parameter jazyk: 0 slovenčina, 1 angličtina. Denne sa tu nič nemení.
 {%- if j == 1 -%}
 {%- assign slova = "No,One,Two,Three,Four,Five,Six,Seven,Eight,Nine,Ten,Eleven,Twelve,Thirteen,Fourteen,Fifteen" | split: "," -%}
 <p>{{ slova[pocet] | default: pocet }} {% if pocet == 1 %}story{% else %}stories{% endif %}. You’ll finish before your coffee gets cold.</p>
-<p>Picked by <a href="{{ site.linkedin }}" rel="noreferrer">Tomáš Mičo</a>, DPO</p>
 {%- else -%}
 {%- assign slova = "Žiadna,Jedna,Dve,Tri,Štyri,Päť,Šesť,Sedem,Osem,Deväť,Desať,Jedenásť,Dvanásť,Trinásť,Štrnásť,Pätnásť" | split: "," -%}
 <p>{{ slova[pocet] | default: pocet }} {% if pocet == 1 %}správa{% elsif pocet > 1 and pocet < 5 %}správy{% else %}správ{% endif %}. Prečítaš ich, kým káva vychladne.</p>
-<p>Vyberá <a href="{{ site.linkedin }}" rel="noreferrer">Tomáš Mičo</a>, DPO</p>
 {%- endif %}
 </div>
 <a class="snurka" href="{{ v.url | relative_url }}"><span>{% if j == 1 %}Full issue{% else %}Celé vydanie{% endif %}</span><svg aria-hidden="true" width="34" height="560" viewBox="0 0 34 560" fill="none"><path d="M12 0v506M22 0v506" stroke="#f3f7fa" stroke-width="2.5"/><path d="M6 504h22l5 38a16 16 0 0 1-32 0z" fill="#ffc71f"/><path d="M6 504h22l1 7H5z" fill="#c4920a"/></svg></a>
