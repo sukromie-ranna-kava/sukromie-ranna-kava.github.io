@@ -1,0 +1,18 @@
+---
+layout: null
+permalink: /latest.json
+---
+{%- comment -%}Use the same issue and editorial pick as the front page. No daily edits.{%- endcomment -%}
+{%- assign sk = site.pages | where: "issue", true | sort: "issue_date" | last -%}
+{%- assign day = sk.issue_date | append: "" -%}
+{%- assign en = site.pages | where: "english_issue", true | where: "issue_date", day | first -%}
+{%- assign rows = site.data.editions[day].rows -%}
+{%- assign lead = rows | first -%}
+{%- for row in rows -%}
+  {%- if row.pick == 1 -%}{%- assign lead = row -%}{%- endif -%}
+{%- endfor -%}
+{%- if sk and en and lead and lead.day == day -%}
+{"version":1,"date":{{ day | jsonify }},"story":{{ lead.n | jsonify }},"sk":{"title":{{ lead.h[0] | jsonify }},"summary":{{ lead.quick[0] | jsonify }},"body":{{ lead.b[0] | jsonify }}},"en":{"title":{{ lead.h[1] | jsonify }},"summary":{{ lead.quick[1] | jsonify }},"body":{{ lead.b[1] | jsonify }}},"sources":{{ lead.src | jsonify }}}
+{%- else -%}
+null
+{%- endif -%}
