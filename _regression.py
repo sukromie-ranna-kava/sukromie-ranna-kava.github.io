@@ -56,4 +56,6 @@ def test_home():
   text=Path(name).read_text().lower()
   require(not any(bad in text for bad in ('<script',' style=',' onclick','javascript:','<iframe','<form')),'home page must stay static: '+name)
 if __name__=='__main__':
+ import subprocess
+ subprocess.run([sys.executable,'-B','_checks/test_dates.py'],check=True)
  test_scope();test_catalogue();test_dates();test_home();print('Regression checks passed')

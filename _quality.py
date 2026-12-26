@@ -6,10 +6,13 @@ from pathlib import Path
 from datetime import date,timedelta
 root=Path(__file__).resolve().parent
 channels='AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO UK CH EDPB EDPS COURTS INCIDENTS AI TRACKING'.split()
-def snapshot(d):
+def coverage_start(d):
  end=date.fromisoformat(d)
  if end.isoformat()!=d or end.weekday() in (4,5):raise ValueError('invalid close date')
- start=end-timedelta(days=2 if end.weekday()==6 else 0)
+ return (end-timedelta(days=2 if end.weekday()==6 else 0)).isoformat()
+
+def snapshot(d):
+ start=coverage_start(d)
  files=[f'vydania/{d}.md',f'_edition/{d}.txt',f'en/issues/{d}.md',f'assets/karty/{d}.png',f'assets/karty/en-{d}.png',f'_data/editions/{d}.json']
  hashes={}
  for name in files:
@@ -20,9 +23,9 @@ def snapshot(d):
  stories=data['rows']
  if any(x['day']!=d for x in stories):raise ValueError('edition mismatch')
  if not stories or any(x.get('archive') for x in stories):raise ValueError('empty or historical')
- result=dict(close=d,start=start.isoformat(),sha256=hashes,
+ result=dict(close=d,start=start,sha256=hashes,
   coverage={k:dict(status='',channels='',dates='',fallback='') for k in channels},
-  items={str(x['n']):dict(title=x['h'],published='',event='',new_fact='',evidence='',source='',status='',translation='',duplicate='',legal='',language='',links={u:'' for u in x['src']}) for x in stories},
+  items={str(x['n']):dict(title=x['h'],published='',age_reason='',event='',new_fact='',evidence='',source='',status='',translation='',duplicate='',legal='',language='',links={u:'' for u in x['src']}) for x in stories},
   second_pass='',omissions='',verdict='HOLD')
  if d>=FORMAT2_FROM:
   result['selection']=dict(**selection(stories),eu_reason='',home_reason='',override='')
@@ -47,7 +50,11 @@ def check(actual,expected):
   require(t['title']==ref['title'] and set(t['links'])==set(ref['links']),n+' mismatch')
   if t['published']:
    dt=date.fromisoformat(t['published']).isoformat()
-   require(expected['start']<=dt<=expected['close'],n+' out of window')
+   # Research spans Fri-Sun. The daily edition may carry Sat only by exception.
+   close=expected['close']
+   previous=(date.fromisoformat(close)-timedelta(days=1)).isoformat()
+   require(dt==t['published'] and max(expected['start'],previous)<=dt<=close,n+' out of window')
+   if dt==previous and not note(t.get('age_reason')):pending.append(n+' age_reason')
   else:pending.append(n+' date')
   if not all(note(t[k]) for k in ('event','new_fact','evidence','status')):pending.append(n+' evidence')
   if t['source'] not in t['links']:pending.append(n+' source')

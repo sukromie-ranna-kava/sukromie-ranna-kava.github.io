@@ -1,0 +1,12 @@
+{
+  "_EDITORIAL.md": "88097770724508407528cb889783dc8c5ec157b6",
+  "_archive.py": "bc239c2f4458f5e3148b90547b040b21bdf6c1ca",
+  "_build.py": "61e15d580f2504fef3b0fd9a594eb13782d0acae",
+  "_checks/integrity.py": "5497856b0f6171cb8541ee19ccf4a97eea96cede",
+  "_checks/test_dates.py": "8b980f2575e23f60d81af93faf4803f2b71bf6c0",
+  "_data/source_policy.json": "36b22e47b8637c2fc5cac769d7dba812500918a9",
+  "_format2.py": "3fcc1e22b80449efeafd71f18305145574a6d70e",
+  "_publish.py": "292402c29a06556df35d473fc20fee3a2cd11187",
+  "_quality.py": "ae03be14ab2225f8d88bcaacdf9d0d581463b11b",
+  "_regression.py": "8f0db2c53ae512500e1a535079bc04535f7921d9"
+}

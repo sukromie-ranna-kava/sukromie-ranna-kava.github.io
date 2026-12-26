@@ -41,7 +41,7 @@ if prepare:
  require(tree['truncated'] is False and tree['url']=='https://api.github.com/repos/'+target+'/git/trees/'+tree['sha'],'Incomplete tree')
  blobs={x['path']:x['sha'] for x in tree['tree'] if x['type']=='blob'}
  require(not set(paths).intersection(blobs) and "assets/catalog.json" in blobs,'Existing issue or missing catalogue')
- require(all(f in blobs for f in ('_build.py','_quality.py','_publish.py','_format2.py','_archive.py','_regression.py','_data/source_policy.json')),'Missing checks')
+ require(all(f in blobs for f in ('_build.py','_quality.py','_publish.py','_format2.py','_archive.py','_regression.py','_data/source_policy.json','_checks/test_dates.py','_checks/integrity.py','_checks/blobs.json','_EDITORIAL.md')),'Missing checks')
  def blob(f):
   p=Path(f)
   require(p.is_file() and p.absolute()==p.resolve() and p.resolve().is_relative_to(Path.cwd()),'Unsafe path')
@@ -49,7 +49,7 @@ if prepare:
  for folder in ('vydania','_edition','_data/editions'):
   require({p.as_posix() for p in Path(folder).iterdir()}==({k for k in blobs if k.startswith(folder+'/')}|set(k for k in paths if k.startswith(folder+'/'))),'Wrong input set')
  for f in blobs:
-  if f in ('_build.py','_quality.py','_publish.py','_format2.py','_archive.py','_regression.py','_data/source_policy.json','assets/labels.json','_data/labels.json','_data/source_labels.json') or f.startswith(('vydania/','_edition/','assets/fonts/','_data/editions/')):
+  if f in ('_build.py','_quality.py','_publish.py','_format2.py','_archive.py','_regression.py','_data/source_policy.json','_checks/test_dates.py','_checks/integrity.py','_checks/blobs.json','_EDITORIAL.md','assets/labels.json','_data/labels.json','_data/source_labels.json') or f.startswith(('vydania/','_edition/','assets/fonts/','_data/editions/')):
    require(blob(f)==blobs[f],'Input differs from main: '+f)
 else:
  for options in [('remote.origin.url',),('remote.origin.pushurl',)]:

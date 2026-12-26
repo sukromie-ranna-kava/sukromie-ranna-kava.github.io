@@ -109,3 +109,13 @@ Po python3 _build.py spusti python3 _regression.py. Zlyhanie blokuje prípravu. 
 ## Vzhľad Žalúzie
 
 Titulku skladá Jekyll z najnovšieho vydania cez _includes/zaluzie.html, denne sa v šablónach nič nemení. Lamela je nadpis ### s celým textom a zdrojmi. Krajiny berie z c, druh z k, type a doc. Navrchu a otvorená je správa s pick 1. Krátky titulok na kartu píš bežnou vetnou sadzbou, nie veľkými písmenami. Titulka je bez skriptov a bez inline štýlov, stráži to _regression.py.
+
+## Vek dennej správy
+
+R je ráno vydania v Europe/Madrid. Uzávierka D je včerajšok. V piatok je D štvrtok. Na pondelok prever všetky tri dni od piatka po nedeľu. Do denného výberu patrí nedeľa a výnimočne sobota. Pri sobote vysvetli v súkromnom poli age_reason, aká nová skutočnosť odôvodňuje výnimku. Bez dôvodu zostane vydanie pozastavené. Piatok slúži iba na rešerš. V ostatné pracovné rána platí iba D. Samostatný týždenný výber má vlastné obdobie.
+
+Dátum published patrí prvému zverejneniu novej skutočnosti. Neskorší preklad ani opätovné zdieľanie ho neposúva. Redaktor overí dátum a opodstatnenosť výnimky proti zdroju. Referencie na staršie udalosti v kontexte nemenia vek samotnej novinky.
+
+## Kontrola súborov
+
+Pred spustením kódu porovnaj vstupy s manifestom z osobitne schválenej revízie podľa docs/SECURITY.md. V testovacej vetve nepoužívaj produkčný postup publikovania. Výsledok testov nenahrádza redakčný súhlas.
