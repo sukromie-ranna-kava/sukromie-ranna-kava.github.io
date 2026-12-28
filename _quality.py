@@ -60,8 +60,20 @@ def check(actual,expected):
  for key in ['close','start','sha256']:require(actual[key]==expected[key],key)
  for key in ['items','coverage']:require(set(actual[key])==set(expected[key]),key)
  if 'selection' in expected:review_selection(actual,expected,require,note,pending)
+ coverage_pending=[]
  for k,c in actual['coverage'].items():
-  if c['status'] not in ('checked','fallback') or not note(c['channels']) or not note(c['dates']) or (c['status']=='fallback' and not note(c['fallback'])):pending.append(k)
+  if c['status'] not in ('checked','fallback') or not note(c['channels']) or not note(c['dates']) or (c['status']=='fallback' and not note(c['fallback'])):coverage_pending.append(k)
+ # One explicitly authorised, date- and content-bound manual release.
+ # The review retains the actual incomplete coverage. No future edition qualifies.
+ manual=actual.get('coverage_exception')
+ if manual is not None:
+  def digest(v):return hashlib.sha256(json.dumps(v,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+  require(isinstance(manual,dict) and set(manual)=={'close','approved_on','approval','reason','gaps'},'Invalid manual coverage approval')
+  require(expected['close']==manual['close']=='2026-12-27' and manual['approved_on']=='2026-12-28','Manual approval is limited to one edition')
+  require(digest(expected['sha256'])=='4dfbffe58fc386489b2f50f5bb9ef07f75afaa257ef1d344854ca667dbbdb7d6','Manual approval: different public files')
+  require(digest(actual['coverage'])=='f5f1b410f8d00683d36802f2cc228d1fdc7c9bffaf1fb42f1687645d2308cc4e','Manual approval: different coverage evidence')
+  require(coverage_pending and manual['gaps']==coverage_pending and note(manual['approval']) and note(manual['reason']),'Manual approval: gaps or evidence missing')
+ else:pending.extend(coverage_pending)
  exceptions=actual.get('editorial_exceptions',{})
  require(isinstance(exceptions,dict) and set(exceptions)<=set(expected['items']),'Unknown editorial exception')
  used_exceptions=set()
@@ -89,7 +101,7 @@ def check(actual,expected):
  require(actual['verdict']!='RED','review rejected')
  if not note(actual['second_pass']) or not note(actual['omissions']) or actual['verdict']!='GREEN':pending.append('editorial review')
  if pending:print('AMBER',*pending[:10]);return 2
- print('GREEN',expected['close'],len(actual['items']));return 0
+ print('GREEN (manual coverage exception)' if manual is not None else 'GREEN',expected['close'],len(actual['items']));return 0
 if __name__=='__main__':
  try:
   if len(sys.argv) not in (3,4):raise ValueError('D /private/review.json [--template]')

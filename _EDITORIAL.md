@@ -56,6 +56,8 @@ V piatok pokrývajú správy štvrtok. Za úvodom pred prvým nadpisom druhej ú
 
 V pondelok prever piatok, sobotu a nedeľu osobitne vrátane oznámení zverejnených cez víkend. Každú udalosť spoj do jednej správy s posledným doloženým stavom k uzávierke. Samostatný Výber týždňa podľa uzávierok pondelok až nedeľa zostáva zachovaný.
 
+Jednorazová manuálna výnimka pre uzávierku 2026-12-27 (ranné vydanie 28.12.2026): výslovný súhlas editora dovoľuje vydať presne nezávisle schválených šesť súborov pri zdokumentovaných medzerách pokrytia. Súkromný review zachová skutočné stavy a pridá `coverage_exception` s uzávierkou, dňom schválenia, dokladom súhlasu, dôvodom a presným zoznamom medzier. Kontrola je viazaná na konkrétny deň aj odtlačky schválených súborov a pokrytia; výsledok je označený GREEN (manual coverage exception). Všetky ostatné kontroly ostávajú povinné. Na ďalšie vydania sa táto výnimka nevzťahuje.
+
 ### Ranné vydanie cez pripojený GitHub
 
 Ak nie je k dispozícii prihlásený git, vychádzaj z aktuálneho main a overenej úplnej kópie repozitára. GitHub poskytne SHA main, SHA jeho stromu a celý výsledok GET git/trees/SHA?recursive=1. Mimo webu priprav base.json s kľúčmi repo (owner/name), branch (main), head (SHA commitu), tree (celá odpoveď pre strom). Zachovaj všetky kontroly vrátane súkromného review.json a GREEN.
