@@ -6,6 +6,19 @@ from pathlib import Path
 from datetime import date,timedelta
 root=Path(__file__).resolve().parent
 channels='AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO UK CH EDPB EDPS COURTS INCIDENTS AI TRACKING'.split()
+# Optional, explicitly approved editorial additions; normal date checks still apply.
+MONTHS_SK='januára februára marca apríla mája júna júla augusta septembra októbra novembra decembra'.split()
+MONTHS_EN='January February March April May June July August September October November December'.split()
+def dated_addition(row):
+ labels=[re.match(r'^\*?Doplnenie:[^\n*]*? (\d{1,2})\. ('+'|'.join(MONTHS_SK)+r') (\d{4})\.',row['b'][0]),
+         re.match(r'^\*?Additional item:[^\n*]*? (\d{1,2}) ('+'|'.join(MONTHS_EN)+r') (\d{4})\.',row['b'][1])]
+ dates=[]
+ for match,months in zip(labels,(MONTHS_SK,MONTHS_EN)):
+  if match is None:return None
+  day,month,year=match.groups()
+  try:dates.append(date(int(year),months.index(month)+1,int(day)).isoformat())
+  except ValueError:return None
+ return dates[0] if dates[0]==dates[1] else None
 def snapshot(d):
  end=date.fromisoformat(d)
  if end.isoformat()!=d or end.weekday() in (4,5):raise ValueError('invalid close date')
@@ -23,7 +36,14 @@ def snapshot(d):
  result=dict(close=d,start=start.isoformat(),sha256=hashes,
   coverage={k:dict(status='',channels='',dates='',fallback='') for k in channels},
   items={str(x['n']):dict(title=x['h'],published='',event='',new_fact='',evidence='',source='',status='',translation='',duplicate='',legal='',language='',links={u:'' for u in x['src']}) for x in stories},
-  second_pass='',omissions='',verdict='HOLD')
+  second_pass='',omissions='',verdict='HOLD',editorial_exceptions={})
+ # The check trusts only the fresh snapshot for public metadata, not the review.
+ weekly_refs={v[0] for x in stories for v in x.get('weekly',[])}
+ for x in stories:
+  n=str(x['n'])
+  if not (x.get('pick') or x.get('quick') or x.get('archive') or d+'#'+n in weekly_refs):
+   original=dated_addition(x)
+   if original:result['items'][n]['visible_addition_date']=original
  if d>=FORMAT2_FROM:
   result['selection']=dict(**selection(stories),eu_reason='',home_reason='',override='')
   for x in stories:
@@ -42,18 +62,30 @@ def check(actual,expected):
  if 'selection' in expected:review_selection(actual,expected,require,note,pending)
  for k,c in actual['coverage'].items():
   if c['status'] not in ('checked','fallback') or not note(c['channels']) or not note(c['dates']) or (c['status']=='fallback' and not note(c['fallback'])):pending.append(k)
+ exceptions=actual.get('editorial_exceptions',{})
+ require(isinstance(exceptions,dict) and set(exceptions)<=set(expected['items']),'Unknown editorial exception')
+ used_exceptions=set()
  for n,t in actual['items'].items():
   ref=expected['items'][n]
   require(t['title']==ref['title'] and set(t['links'])==set(ref['links']),n+' mismatch')
   if t['published']:
    dt=date.fromisoformat(t['published']).isoformat()
-   require(expected['start']<=dt<=expected['close'],n+' out of window')
+   require(dt==t['published'],n+' noncanonical date')
+   if not expected['start']<=dt<=expected['close']:
+    e=exceptions.get(n,{})
+    required={'close','published','source','title','approved_on','approval','reason'}
+    require(isinstance(e,dict) and set(e)==required,n+' out of window')
+    require(dt<expected['start'] and ref.get('visible_addition_date')==dt,n+' undated or ineligible editorial addition')
+    require(e['close']==expected['close'] and e['published']==dt and e['title']==ref['title'] and e['source']==t['source'] and e['source'] in ref['links'],n+' editorial exception mismatch')
+    require(e['approved_on']==(date.fromisoformat(expected['close'])+timedelta(days=1)).isoformat() and note(e['approval']) and note(e['reason']),n+' missing specific editorial approval')
+    used_exceptions.add(n)
   else:pending.append(n+' date')
   if not all(note(t[k]) for k in ('event','new_fact','evidence','status')):pending.append(n+' evidence')
   if t['source'] not in t['links']:pending.append(n+' source')
   for k,v in list(t['links'].items())+[(k,t[k]) for k in ['translation','legal','language','duplicate']]:
    require(v not in ('fail','broken','duplicate','contradiction'),n+' '+k)
    if v!='ok':pending.append(n+' '+k)
+ require(set(exceptions)==used_exceptions,'Unused editorial exception')
  require(actual['verdict']!='RED','review rejected')
  if not note(actual['second_pass']) or not note(actual['omissions']) or actual['verdict']!='GREEN':pending.append('editorial review')
  if pending:print('AMBER',*pending[:10]);return 2
