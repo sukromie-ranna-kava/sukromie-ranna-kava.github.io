@@ -63,16 +63,33 @@ def check(actual,expected):
  coverage_pending=[]
  for k,c in actual['coverage'].items():
   if c['status'] not in ('checked','fallback') or not note(c['channels']) or not note(c['dates']) or (c['status']=='fallback' and not note(c['fallback'])):coverage_pending.append(k)
- # One explicitly authorised, date- and content-bound manual release.
- # The review retains the actual incomplete coverage. No future edition qualifies.
+ # Manual coverage exceptions are explicit, per-edition and bound to the reviewed
+ # public files and actual coverage. They never waive content or other checks.
  manual=actual.get('coverage_exception')
  if manual is not None:
   def digest(v):return hashlib.sha256(json.dumps(v,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
-  require(isinstance(manual,dict) and set(manual)=={'close','approved_on','approval','reason','gaps'},'Invalid manual coverage approval')
-  require(expected['close']==manual['close']=='2026-12-27' and manual['approved_on']=='2026-12-28','Manual approval is limited to one edition')
-  require(digest(expected['sha256'])=='4dfbffe58fc386489b2f50f5bb9ef07f75afaa257ef1d344854ca667dbbdb7d6','Manual approval: different public files')
-  require(digest(actual['coverage'])=='f5f1b410f8d00683d36802f2cc228d1fdc7c9bffaf1fb42f1687645d2308cc4e','Manual approval: different coverage evidence')
-  require(coverage_pending and manual['gaps']==coverage_pending and note(manual['approval']) and note(manual['reason']),'Manual approval: gaps or evidence missing')
+  legacy={'close','approved_on','approval','reason','gaps'}
+  current=legacy|{'version','public_sha256','coverage_sha256'}
+  require(isinstance(manual,dict) and set(manual) in (legacy,current),'Invalid manual coverage approval')
+  require(expected['close']==manual['close'] and manual['approved_on']==(date.fromisoformat(expected['close'])+timedelta(days=1)).isoformat(),'Manual approval: wrong edition or approval date')
+  require(coverage_pending and note(manual['approval']) and note(manual['reason']),'Manual approval: gaps or evidence missing')
+  if set(manual)==legacy:
+   # Preserve the old, truly one-off authorisation, not a generic legacy path.
+   require(expected['close']=='2026-12-27' and manual['approved_on']=='2026-12-28','Legacy manual approval is limited to one edition')
+   require(digest(expected['sha256'])=='4dfbffe58fc386489b2f50f5bb9ef07f75afaa257ef1d344854ca667dbbdb7d6','Manual approval: different public files')
+   require(digest(actual['coverage'])=='f5f1b410f8d00683d36802f2cc228d1fdc7c9bffaf1fb42f1687645d2308cc4e','Manual approval: different coverage evidence')
+   require(manual['gaps']==coverage_pending,'Manual approval: gaps mismatch')
+  else:
+   require(type(manual['version']) is int and manual['version']==2,'Invalid manual coverage approval version')
+   require(manual['public_sha256']==expected['sha256'],'Manual approval: different public files')
+   require(manual['coverage_sha256']==digest(actual['coverage']),'Manual approval: different coverage evidence')
+   require(manual['gaps']==sorted(coverage_pending),'Manual approval: gaps mismatch')
+   for k in coverage_pending:
+    c=actual['coverage'][k]
+    require(c.get('status') in ('gap','partial','unavailable','unchecked','unknown','not_checked','checked','fallback') and all(note(c.get(field)) for field in ('channels','dates','fallback')),'Manual approval: undocumented gap '+k)
+   independent=actual.get('independent_review')
+   require(isinstance(independent,dict) and note(independent.get('agent')) and independent.get('verdict')=='PASS','Manual approval: missing independent PASS')
+   require(independent.get('public_sha256')==expected['sha256'] and independent.get('items')=={n:'PASS' for n in expected['items']},'Manual approval: independent review mismatch')
  else:pending.extend(coverage_pending)
  exceptions=actual.get('editorial_exceptions',{})
  require(isinstance(exceptions,dict) and set(exceptions)<=set(expected['items']),'Unknown editorial exception')

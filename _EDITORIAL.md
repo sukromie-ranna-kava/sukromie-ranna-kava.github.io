@@ -56,7 +56,14 @@ V piatok pokrývajú správy štvrtok. Za úvodom pred prvým nadpisom druhej ú
 
 V pondelok prever piatok, sobotu a nedeľu osobitne vrátane oznámení zverejnených cez víkend. Každú udalosť spoj do jednej správy s posledným doloženým stavom k uzávierke. Samostatný Výber týždňa podľa uzávierok pondelok až nedeľa zostáva zachovaný.
 
-Jednorazová manuálna výnimka pre uzávierku 2026-12-27 (ranné vydanie 28.12.2026): výslovný súhlas editora dovoľuje vydať presne nezávisle schválených šesť súborov pri zdokumentovaných medzerách pokrytia. Súkromný review zachová skutočné stavy a pridá `coverage_exception` s uzávierkou, dňom schválenia, dokladom súhlasu, dôvodom a presným zoznamom medzier. Kontrola je viazaná na konkrétny deň aj odtlačky schválených súborov a pokrytia; výsledok je označený GREEN (manual coverage exception). Všetky ostatné kontroly ostávajú povinné. Na ďalšie vydania sa táto výnimka nevzťahuje.
+### Výslovný súhlas pri medzere pokrytia
+
+Pri AMBER spôsobenom medzerami pokrytia môže editor výslovne schváliť vydanie s konkrétnou uzávierkou D a zdokumentovaným rozsahom medzier. Súhlas s iným vydaním, všeobecný pokyn publikovať, automatické spustenie ani schválenie mechanizmu výnimiek nie sú súhlasom pre konkrétne vydanie. Najprv dokonči nezávislú kontrolu konečných súborov; vydanie s nedoloženými tvrdeniami alebo iným neúspešným testom nepublikuj. Pri každej medzere zachovaj skutočný status, kanály, dátumy a náhradnú cestu alebo dôvod jej absencie; preukázanú a nepreukázanú kontrolu nezlučuj.
+
+V súkromnom review (mimo webu) vlož `coverage_exception` presne s kľúčmi `version` (číslo 2), `close` (D), `approved_on` (R = D+1), `approval` (konkrétny doklad výslovného súhlasu editora s týmto vydaním, citácia a súkromný odkaz alebo identifikácia správy), `reason` (dôvod výnimky), `gaps` (lexikograficky zoradený zoznam všetkých kódov nedostatočne pokrytých oblastí), `public_sha256` (presná mapa SHA-256 všetkých šiestich nezávisle schválených verejných súborov) a `coverage_sha256` (SHA-256 UTF-8 serializácie celého objektu coverage cez json.dumps(sort_keys=True, ensure_ascii=False, separators=(',', ':'))). V tom istom review uveď `independent_review` s identitou `agent`, `verdict` PASS, `items` (mapa všetkých n na PASS) a rovnakou mapou `public_sha256`. Ak sa po súhlase zmenia súbory alebo pokrytie, vyžiadaj nový súhlas, neprepisuj odtlačky na zachovanie starého súhlasu. Kontrola odtlačkov sama nepotvrdzuje pravosť súhlasu; jeho pôvod v používateľovej správe musí overiť redaktor. Pri absencii skutočného súhlasu výnimku nevytváraj.
+
+Len ak všetky ostatné kontroly prejdú, výsledok je označený GREEN (manual coverage exception). Pokrytie zostáva neúplné a audit ho takto vedie, autorizácia je obmedzená na jedinú uzávierku a presné súbory. Starý formát výnimky bez odtlačkov v review je prípustný iba pre pôvodný jednorazový súhlas s uzávierkou 2026-12-27 a pôvodnými pevnými odtlačkami. Žiadny súkromný súhlas ani záznam sa nesmie dostať do verejného commitu.
+
 
 ### Ranné vydanie cez pripojený GitHub
 
